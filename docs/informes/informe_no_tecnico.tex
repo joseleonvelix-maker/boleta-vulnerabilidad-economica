@@ -1,0 +1,180 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{float}
+\tcbuselibrary{skins}
+
+\definecolor{ink}{HTML}{16233F}
+\definecolor{ochre}{HTML}{C8942F}
+\definecolor{brick}{HTML}{A8402F}
+\definecolor{teal}{HTML}{2E6B54}
+\definecolor{muted}{HTML}{5B564A}
+\definecolor{bgnote}{HTML}{F5F3EC}
+
+\titleformat{\section}{\LARGE\bfseries\color{ink}}{\thesection}{1em}{}
+\titlespacing{\section}{0pt}{20pt}{10pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\small Guayaquil, 2023}
+\lhead{\small ¿Le alcanza el sueldo a las familias de Guayaquil?}
+\rfoot{\thepage}
+
+\newcommand{\dato}[3]{%
+\begin{tcolorbox}[colback=#3!12, colframe=#3, arc=1mm, boxrule=1pt, left=10pt, right=10pt, top=8pt, bottom=8pt]
+\centering{\Huge\bfseries\color{#3} #1}\\[2pt]
+{\small\color{ink} #2}
+\end{tcolorbox}}
+
+\begin{document}
+
+% ============================================================
+% PORTADA
+% ============================================================
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\small\color{ink} ESCUELA SUPERIOR POLITÉCNICA DEL LITORAL}\\[2pt]
+{\footnotesize\color{muted} Facultad de Ciencias Naturales y Matemáticas}
+
+\vspace{2.2cm}
+{\Huge\bfseries\color{ink} ¿Le alcanza el sueldo\\[4pt] a las familias de Guayaquil?}
+
+\vspace{0.8cm}
+{\Large\color{brick} Lo que encontramos al analizar el mercado laboral\\ y el gasto de los hogares en 2023}
+
+\vspace{1.8cm}
+\rule{0.4\textwidth}{0.4pt}
+
+\vspace{1cm}
+{\normalsize Un proyecto de investigación de:}\\[8pt]
+{\large Ronald Cherrez \quad\textbullet\quad Daniel Flores \quad\textbullet\quad José León}
+
+\vspace{2.5cm}
+{\small\color{muted} Basado en datos oficiales de la Encuesta Nacional de Empleo,\\ Desempleo y Subempleo (ENEMDU) del INEC}
+
+\vfill
+{\footnotesize\color{muted} Resumen de hallazgos -- versión sin lenguaje técnico}
+\end{titlepage}
+
+% ============================================================
+\section*{En pocas palabras}
+\addcontentsline{toc}{section}{En pocas palabras}
+
+Quisimos responder una pregunta sencilla: \textbf{¿el trabajo que tiene una persona alcanza para que su familia coma bien, tenga vivienda digna y viva tranquila?}
+
+Para responderla, no inventamos nada -- usamos la encuesta más grande y confiable que existe sobre empleo en Ecuador, la que hace el gobierno cada año (la ENEMDU del INEC), y analizamos más de 10 mil hogares de Guayaquil. Con esa información construimos una aplicación web donde cualquier persona puede escribir su propia situación laboral y ver, al instante, qué tan bien o mal está en comparación con el resto de la ciudad.
+
+Esto es lo que encontramos.
+
+\vspace{6pt}
+\hrule
+\vspace{10pt}
+
+% ============================================================
+\section{El primer número que hay que saber}
+
+En diciembre de 2023, una familia de 4 personas en Ecuador necesitaba \textbf{\$784.61 al mes} para cubrir lo básico: comida, vivienda, salud, transporte. A esto se le llama la \textit{Canasta Básica Familiar}. Repartido entre las 4 personas, son \textbf{\$196.15 por persona}, y con ese valor comparamos el ingreso de cada hogar.
+
+\dato{37 de cada 100}{hogares de Guayaquil NO alcanzan ese monto por persona}{brick}
+
+\vspace{10pt}
+Y aquí está lo que más nos llamó la atención: \textbf{esto no le pasa solo a quien no tiene trabajo.} Le pasa también a 1 de cada 5 personas con un empleo considerado ``bueno'', y es mucho más frecuente entre quienes están en subempleo (6 de cada 10).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{figs/f3_cbf_pie.png}
+\end{figure}
+
+% ============================================================
+\section{No todos los trabajos son iguales}
+
+En Guayaquil, cerca del 40\% de los jefes de hogar tiene lo que se considera un empleo estable y bien pagado. Pero el resto está repartido entre personas sin trabajo, personas que trabajan pocas horas porque no encuentran más (esto se llama \textit{subempleo}), y personas inactivas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/f1_condact.png}
+\end{figure}
+
+Cuando comparamos cuánto gana cada grupo, la diferencia es enorme:
+
+\dato{Hasta 64\% menos}{es lo que gana una persona desempleada o subempleada, comparada con alguien con empleo estable}{brick}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/f5_brecha.png}
+\end{figure}
+
+\newpage
+% ============================================================
+\section{Tener trabajo no siempre es tener seguro}
+
+Otra cosa que descubrimos: muchas personas con trabajo \textbf{no tienen ningún tipo de seguro social}. Si se enferman, si pierden el trabajo, si llegan a la vejez -- no tienen ninguna red de protección.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figs/f8_iess.png}
+\end{figure}
+
+Entre las personas en subempleo, \textbf{prácticamente ninguna tiene seguro social}. Eso significa que, además de ganar menos, tampoco tienen ningún respaldo si algo sale mal.
+
+% ============================================================
+\section{Un problema que golpea distinto a las mujeres}
+
+Cuando separamos los datos por género, encontramos algo que no podíamos dejar pasar:
+
+\dato{40\% vs. 25\%}{de mujeres jefas de hogar en trabajos no remunerados viven en pobreza, frente al 25\% de los hombres en la misma situación}{ochre}
+
+\vspace{8pt}
+Bajo las mismas condiciones de trabajo, \textbf{las mujeres jefas de hogar terminan peor económicamente que los hombres}. No es un detalle menor -- es una desigualdad real que los números confirman.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/f7_pobreza_sexo.png}
+\end{figure}
+
+\newpage
+% ============================================================
+\section{Entonces, ¿qué hicimos con todo esto?}
+
+No nos quedamos solo con los números. Construimos una \textbf{aplicación web gratuita}, disponible para cualquier persona, donde puedes:
+
+\begin{itemize}[leftmargin=1.3em]
+    \item Ver estos mismos resultados en gráficos interactivos y fáciles de entender.
+    \item Escribir tu propia situación -- tu tipo de trabajo, tu edad, tu nivel de estudios, cuántas personas viven en tu casa -- y recibir, al instante, una estimación de si tu ingreso alcanza para la canasta básica y qué tan en riesgo estás de caer en pobreza.
+\end{itemize}
+
+La llamamos \textbf{``Boleta de Vulnerabilidad Económica''}, porque muestra el resultado como si fuera un recibo de mercado: claro, directo, y sin necesidad de saber de estadística para entenderlo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{../img/captura_simulador.png}
+\end{figure}
+\vspace{-10pt}
+\begin{center}
+\small\color{muted} Ejemplo real: una persona en subempleo, de 35 años, con cinco personas en su hogar. La app calcula que su ingreso cubre alrededor de la mitad (51.2\%) de lo que necesitaría por persona.
+\end{center}
+
+% ============================================================
+\section*{Lo que nos queda claro}
+\addcontentsline{toc}{section}{Lo que nos queda claro}
+
+\begin{tcolorbox}[colback=ink, colframe=ink, arc=1mm]
+\color{white}
+\large
+En Guayaquil, tener trabajo \textbf{no siempre significa poder vivir bien}. La mayoría de los hogares -- tengan empleo formal, informal, o ninguno -- comparten una misma realidad: el dinero no alcanza para lo básico. Y dentro de esa realidad, las mujeres y las personas en trabajos precarios cargan con la parte más pesada.
+\end{tcolorbox}
+
+\vspace{16pt}
+\begin{center}
+{\small\color{muted} Este resumen forma parte de un proyecto de investigación más amplio, que incluye el análisis estadístico completo y el desarrollo técnico de la aplicación web, documentados en el Informe Final del Proyecto.}
+\end{center}
+
+\end{document}

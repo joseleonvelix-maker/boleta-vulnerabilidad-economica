@@ -1,0 +1,194 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins}
+
+\definecolor{ink}{HTML}{16233F}
+\definecolor{ochre}{HTML}{C8942F}
+\definecolor{brick}{HTML}{A8402F}
+\definecolor{teal}{HTML}{2E6B54}
+\definecolor{muted}{HTML}{5B564A}
+\definecolor{joseCol}{HTML}{2E6B54}
+\definecolor{ronaldCol}{HTML}{16233F}
+\definecolor{danielCol}{HTML}{A8402F}
+\definecolor{bgnote}{HTML}{F5F3EC}
+
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{1em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\small Guión de exposición -- 7 minutos}
+\lhead{\small Impacto del desempleo y subempleo -- Guayaquil 2023}
+\rfoot{\thepage}
+
+\newcommand{\hablante}[2]{%
+  \vspace{6pt}
+  \noindent{\Large\bfseries\color{#1} #2}
+  \vspace{2pt}
+  \par
+}
+\newcommand{\jose}[1]{\hablante{joseCol}{JOSÉ}\noindent #1\par}
+\newcommand{\ronald}[1]{\hablante{ronaldCol}{RONALD}\noindent #1\par}
+\newcommand{\daniel}[1]{\hablante{danielCol}{DANIEL}\noindent #1\par}
+\newcommand{\todos}[1]{\hablante{ochre}{LOS TRES}\noindent #1\par}
+
+\newcommand{\acot}[1]{\textit{\color{muted}(#1)}}
+\newcommand{\tiempo}[1]{%
+  \begin{tcolorbox}[colback=bgnote, colframe=ink, boxrule=0.5pt, arc=1mm, left=6pt, right=6pt, top=3pt, bottom=3pt, width=\textwidth]
+  \small\color{ink}\bfseries $\bigcirc$\ #1
+  \end{tcolorbox}
+}
+
+\newcommand{\diapo}[1]{%
+  \vspace{8pt}
+  \begin{center}
+  \colorbox{ink}{\color{white}\bfseries\small\ \ DIAPOSITIVA: #1\ \ }
+  \end{center}
+}
+
+\title{
+    {\Large\bfseries GUIÓN DE EXPOSICIÓN}\\[4pt]
+    {\normalsize Impacto del desempleo y subempleo en el consumo de los hogares ecuatorianos}\\[2pt]
+    {\footnotesize Duración estimada: 7.5 minutos \textbullet\ 3 expositores \textbullet\ 10 diapositivas}
+}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{tcolorbox}[colback=bgnote, colframe=ink!40, arc=1mm]
+\small\textbf{Cómo usar este guión:} cada expositor tiene un color. Las frases en \textit{cursiva entre paréntesis} son acotaciones de tono/actitud, no se leen en voz alta. Practiquen las transiciones entre hablantes -- son las que hacen que la exposición fluya. No memoricen palabra por palabra: memoricen la \textbf{idea} de cada párrafo y díganla con sus propias palabras.
+\end{tcolorbox}
+
+\vspace{10pt}
+\hrule
+\vspace{10pt}
+
+\diapo{1 -- Portada}
+\tiempo{0:00 -- 0:30}
+
+\jose{\acot{con energía, mirando al público, no a la diapositiva} Buenas tardes a todos. Imaginen esto: son las once de la noche, un jefe de hogar en Guayaquil acaba de recibir su sueldo... y ya sabe, antes de gastarlo, que no le va a alcanzar.}
+
+\ronald{\acot{tono firme} Esa no es una historia inventada. Es la realidad de nueve de cada diez hogares en esta ciudad. Y hoy les vamos a mostrar, con datos reales del INEC, por qué.}
+
+\daniel{\acot{sonriendo} Somos Daniel Flores, Ronald Cherrez y José León, y este es nuestro proyecto: \textbf{Impacto del desempleo y subempleo en el consumo de los hogares ecuatorianos.}}
+
+\vspace{10pt}
+\diapo{2 -- El problema}
+\tiempo{0:30 -- 1:30}
+
+\jose{Todo empezó con una pregunta que nos dio el profesor Bauz, aparentemente simple: ¿cómo afecta la condición laboral de un jefe de hogar a lo que su familia puede comprar?
+
+Fácil de preguntar. Nada fácil de responder -- porque la encuesta que usamos, la ENEMDU del INEC, \textbf{no pregunta cuánto gasta la gente}. Así que tuvimos que ser creativos: usamos el ingreso per cápita, el acceso al seguro social, las condiciones de la vivienda, como \textit{variables proxy} -- pistas indirectas del bienestar real de un hogar.
+
+Y ahí definimos el número que nos acompañaría todo el proyecto: \textbf{\$784.61}, lo que cuesta la Canasta Básica Familiar de un hogar de cuatro personas. Como nuestro ingreso está medido por persona, lo dividimos entre cuatro: \textbf{\$196.15}. Esa cifra se convirtió en nuestra vara de medir.}
+
+\vspace{10pt}
+\diapo{3 -- Antes de tocar datos, leímos}
+\tiempo{1:30 -- 2:15}
+
+\ronald{Antes de tocar una sola base de datos, empezamos por leer. Revisamos más de diez artículos científicos en Scopus, Web of Science, Google Scholar -- desde estudios ecuatorianos sobre subempleo hasta un paper de Noruega sobre cómo el desempleo golpea el consumo de un hogar al otro lado del mundo.
+
+\acot{pausa breve} Esa revisión no fue un trámite académico. Fue la que nos dio el mapa para no perdernos en una encuesta con columnas que se llaman ``p44f'', ``vi09'', ``condact''. Sin esa lectura previa, hubiéramos estado adivinando.}
+
+\vspace{10pt}
+\diapo{4 -- Metodología / pipeline}
+\tiempo{2:15 -- 3:15}
+
+\ronald{Y ahí arrancó lo técnico. Descargamos la ENEMDU 2023 completa: \textbf{345 mil personas, 105 mil viviendas} a nivel nacional.
+
+La montamos en SQL Server, y a punta de consultas fuimos filtrando hasta quedarnos solo con los jefes de hogar de Guayaquil: \textbf{10,477 hogares}. Ahí limpiamos datos con comas en vez de puntos decimales, unimos tablas de personas con tablas de vivienda, creamos variables nuevas como ``cubre\_canasta''.
+
+De SQL pasamos a R, donde hicimos el análisis estadístico completo -- univariante, bivariante -- y ahí fue donde entrenamos algo mucho más potente: \textbf{dos modelos econométricos reales}.}
+
+\vspace{10pt}
+\diapo{5 -- Los modelos}
+\tiempo{3:15 -- 4:15}
+
+\daniel{\acot{con convicción} En R entrenamos un modelo de regresión llamado MCO, que estima cuánto ingreso puede esperar un hogar según la condición laboral del jefe, su edad, su nivel educativo. Y un segundo modelo, LOGIT, que calcula la \textbf{probabilidad} de que ese hogar caiga en pobreza.
+
+Esto no son números que nos inventamos. Son coeficientes reales, estimados estadísticamente sobre los 10,477 hogares, con significancia confirmada.
+
+\acot{remarcando el dato} Por ejemplo: un hogar en subempleo tiene \textbf{quince veces más probabilidad} de ser pobre que uno con empleo adecuado. Eso no es una opinión nuestra. Es lo que dicen los datos.}
+
+\vspace{10pt}
+\diapo{6 -- Hallazgos}
+\tiempo{4:15 -- 5:15}
+
+\daniel{¿Y qué encontramos con todo esto? Esto: el \textbf{37.1\%} de los hogares en Guayaquil no cubre la canasta básica por persona. En el empleo adecuado no llega el 22\%, en el subempleo el 60\%, y en el desempleo abierto más del 70\%.
+
+El subempleo paga hasta \textbf{55\% menos} que un empleo pleno.
+
+\acot{bajando el ritmo, tono más serio} Y hay una cara de esto que no podemos ignorar: en el empleo no remunerado, el \textbf{40\% de las mujeres} jefas de hogar vive en pobreza, contra el 24.6\% de los hombres en la misma condición.
+
+Estos números no se quedaron guardados en una tabla de Excel. Los convertimos en algo que cualquier persona puede usar.}
+
+\vspace{10pt}
+\diapo{7 -- La aplicación}
+\tiempo{5:15 -- 6:00}
+
+\jose{\acot{recuperando energía, con entusiasmo} Por eso construimos \textbf{``Boleta de Vulnerabilidad Económica''} -- una aplicación web real, con SQL, PHP y Highcharts, donde cualquier persona, sin saber nada de estadística, puede ver estos hallazgos en cinco gráficos interactivos.
+
+Pero lo mejor es el simulador. Tú ingresas tu condición laboral, tu edad, tu nivel educativo -- y en segundos, la app te dice qué tan probable es que tu ingreso cubra la canasta básica, y qué tan probable es que caigas en pobreza. Todo calculado en vivo, con los coeficientes reales que entrenamos en R.}
+
+\vspace{10pt}
+\diapo{8 -- Demo en vivo}
+\tiempo{6:00 -- 6:50}
+
+\begin{tcolorbox}[colback=ochre!15, colframe=ochre, arc=1mm]
+\small\bfseries\color{ink} INSTRUCCIÓN DE ESCENA: en este punto, cambien de la presentación a la pestaña del navegador donde tienen la app abierta (\texttt{localhost} o el hosting). Llenen el formulario en vivo frente al público mientras José habla. Si no hay internet o la app falla, \textbf{queden en la diapositiva 8} -- ya tiene la captura real como respaldo -- y digan la misma frase sin cambiar de pantalla.
+\end{tcolorbox}
+
+\jose{\acot{señalando la pantalla, mostrando el ejemplo -- ya sea en vivo o en la captura} Miren este caso: subempleo, 35 años, bachillerato, cinco personas viviendo en dos cuartos. La app calcula: ingreso estimado, cien dólares. Cobertura de la canasta por persona: 51.2\%, o sea, alrededor de la mitad. No cubre.
+
+\acot{pausa para que el dato respire} Esto no es un dashboard bonito para adornar una presentación. Es una historia real, calculada en tiempo real, para una persona real.
+
+\acot{con complicidad, como quien comparte un hallazgo interesante} Y miren algo curioso: la probabilidad de pobreza de este mismo hogar es apenas 16.7\%. Parece bajo, ¿verdad? Se explica porque son dos medidas distintas: el Estado ecuatoriano considera pobre a alguien que gana menos de 90 dólares \textbf{por persona}, y este hogar está justo por encima de esa línea. Nuestra boleta es más exigente: compara el ingreso contra la canasta por persona, 196 dólares. Por eso alguien puede no ser ``pobre'' según la cifra oficial y, aun así, no alcanzarle para la canasta.}
+
+\begin{tcolorbox}[colback=ochre!15, colframe=ochre, arc=1mm]
+\small\bfseries\color{ink} INSTRUCCIÓN DE ESCENA: regresen a la presentación (diapositiva 9) antes de que Ronald empiece a hablar.
+\end{tcolorbox}
+
+\vspace{10pt}
+\diapo{9 -- Conclusiones}
+\tiempo{6:50 -- 7:15}
+
+\ronald{Este proyecto nos enseñó que la ingeniería de datos no termina cuando el modelo está listo. Termina cuando alguien, sin saber programar ni una línea de código, puede entender su propia realidad económica.}
+
+\daniel{Empezamos leyendo diez artículos científicos. Terminamos con una aplicación funcionando, con modelos estadísticos reales, corriendo en vivo.}
+
+\jose{\acot{con calidez, cerrando el círculo} Y en el camino entendimos algo que ningún libro nos había dicho tan claro: en Guayaquil, tener trabajo no siempre significa poder comer bien.}
+
+\vspace{10pt}
+\diapo{10 -- Cierre}
+\tiempo{7:15 -- 7:35}
+
+\todos{\acot{los tres de pie, mirando al público} Gracias.}
+
+\vspace{20pt}
+\hrule
+\vspace{10pt}
+
+\begin{tcolorbox}[colback=bgnote, colframe=teal, arc=1mm, title={\color{white}\bfseries Consejos para el día de la presentación}, colbacktitle=teal]
+\small
+\begin{itemize}[leftmargin=1.2em]
+    \item \textbf{Practíquenlo en voz alta al menos 2 veces completas}, cronometrando. Es más fácil quedarse cortos que largos -- si les sobra tiempo, está bien, respiren y hablen más despacio.
+    \item Las \textbf{acotaciones en cursiva} son para ustedes, no se dicen en voz alta -- son recordatorios de actitud y ritmo.
+    \item En la diapositiva 8 (demo), \textbf{tengan las dos pestañas abiertas de antemano} -- la presentación y la app -- para que el cambio sea rápido y sin nervios. Practiquen el cambio de pantalla tantas veces como el guión mismo.
+    \item Si el internet falla el día de la exposición, \textbf{no entren en pánico}: la diapositiva 8 ya tiene la captura real de la app funcionando como respaldo. El guión es exactamente el mismo, solo no cambian de pestaña.
+    \item En la diapositiva 6 (hallazgos), \textbf{bajen el ritmo} en el dato de la brecha de género. Es el momento más humano del proyecto -- no lo apuren.
+    \item Si alguien se pierde una línea, \textbf{no se detengan a corregir} -- sigan con la idea siguiente. El público no tiene el guión, no van a notar un salto pequeño.
+    \item Terminen mirando al público, no a la pantalla. El ``Gracias'' final se dice con los tres de pie.
+\end{itemize}
+\end{tcolorbox}
+
+\end{document}

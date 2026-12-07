@@ -1,0 +1,433 @@
+/* ============================================================
+   TOKENS DE DISEÑO — "Boleta de Vulnerabilidad Económica"
+   Guayaquil 2023 · ENEMDU
+   ============================================================ */
+:root {
+  --ink:        #16233F;   /* azul marino institucional */
+  --ink-soft:   #3B4A6B;
+  --paper:      #EFEBE1;   /* papel piedra cálido */
+  --paper-2:    #F7F4EC;
+  --paper-line: #D8D0BE;
+  --ochre:      #C8942F;   /* acento canasta / dato */
+  --ochre-soft: #E8C97C;
+  --brick:      #A8402F;   /* no cubre / alerta */
+  --brick-soft: #E7C3BA;
+  --teal:       #2E6B54;   /* sí cubre / seguro */
+  --teal-soft:  #C7DDD2;
+  --text:       #201C14;
+  --text-mute:  #5B564A;
+
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-body:    "IBM Plex Sans", "Segoe UI", sans-serif;
+  --font-mono:    "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+
+  --radius: 3px;
+  --shadow-card: 0 1px 0 rgba(22,35,63,0.06), 0 10px 24px -18px rgba(22,35,63,0.35);
+}
+
+@font-face { font-display: swap; }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+img, svg { max-width: 100%; }
+
+a { color: inherit; }
+
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* ---------------- NAV ---------------- */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--ink);
+  color: var(--paper-2);
+  border-bottom: 3px solid var(--ochre);
+}
+.nav .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+.nav-brand {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.nav-brand span { color: var(--ochre-soft); }
+.nav-links { display: flex; gap: 26px; font-size: 0.86rem; }
+.nav-links a {
+  text-decoration: none;
+  color: var(--paper-2);
+  opacity: 0.78;
+  font-weight: 500;
+  transition: opacity .15s;
+}
+.nav-links a:hover { opacity: 1; }
+
+/* ---------------- HERO ---------------- */
+.hero {
+  background:
+    radial-gradient(1100px 420px at 82% -10%, rgba(200,148,47,0.16), transparent 60%),
+    var(--ink);
+  color: var(--paper-2);
+  padding: 64px 0 56px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  right: -60px; bottom: -120px;
+  width: 360px; height: 360px;
+  border: 1px dashed rgba(232,201,124,0.25);
+  border-radius: 50%;
+}
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ochre-soft);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hero-eyebrow::before {
+  content: "";
+  width: 22px; height: 1px;
+  background: var(--ochre-soft);
+}
+.hero h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+  line-height: 1.08;
+  margin: 0 0 20px;
+  max-width: 15ch;
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--ochre-soft);
+}
+.hero p.lead {
+  max-width: 56ch;
+  font-size: 1.08rem;
+  color: rgba(239,235,225,0.82);
+  margin: 0 0 32px;
+}
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 1px;
+  background: rgba(239,235,225,0.14);
+  border: 1px solid rgba(239,235,225,0.14);
+  max-width: 720px;
+}
+.hero-stat {
+  background: var(--ink);
+  padding: 16px 18px;
+}
+.hero-stat b {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  color: var(--ochre-soft);
+}
+.hero-stat span {
+  font-size: 0.74rem;
+  color: rgba(239,235,225,0.65);
+}
+
+/* ---------------- SECTION SCAFFOLDING ---------------- */
+section { padding: 68px 0; }
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 34px;
+  border-bottom: 1px solid var(--paper-line);
+  padding-bottom: 18px;
+}
+.section-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brick);
+}
+.section-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  margin: 6px 0 0;
+  font-weight: 600;
+}
+.section-note {
+  max-width: 34ch;
+  font-size: 0.86rem;
+  color: var(--text-mute);
+}
+
+/* ---------------- CHART GRID ---------------- */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 22px;
+}
+.chart-grid .span-2 { grid-column: span 2; }
+
+.card {
+  background: var(--paper-2);
+  border: 1px solid var(--paper-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: 20px 20px 6px;
+}
+.card h3 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin: 0 0 2px;
+  color: var(--ink);
+}
+.card .card-sub {
+  font-size: 0.76rem;
+  color: var(--text-mute);
+  margin-bottom: 8px;
+}
+.chart-box { width: 100%; height: 300px; }
+
+/* ---------------- SIMULATOR (signature element) ---------------- */
+.sim-section { background: var(--paper-2); border-top: 1px solid var(--paper-line); border-bottom: 1px solid var(--paper-line); }
+.sim-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 36px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .sim-grid, .chart-grid { grid-template-columns: 1fr; }
+  .chart-grid .span-2 { grid-column: span 1; }
+}
+
+.form-card {
+  background: var(--paper);
+  border: 1px solid var(--paper-line);
+  border-radius: var(--radius);
+  padding: 26px 26px 22px;
+}
+.field { margin-bottom: 16px; }
+.field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.field select, .field input[type="number"] {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--paper-line);
+  background: var(--paper-2);
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--text);
+}
+.field select:focus, .field input:focus {
+  outline: 2px solid var(--ochre);
+  outline-offset: 1px;
+}
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 0.88rem;
+}
+.checkbox-row input { width: 17px; height: 17px; accent-color: var(--ochre); }
+
+.btn-primary {
+  width: 100%;
+  padding: 13px 18px;
+  background: var(--ink);
+  color: var(--paper-2);
+  border: none;
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background .15s;
+  margin-top: 6px;
+}
+.btn-primary:hover { background: #23335A; }
+.btn-primary:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+
+/* ---- The receipt / boleta ---- */
+.receipt-wrap { display: flex; justify-content: center; }
+.receipt {
+  background: var(--paper-2);
+  width: 100%;
+  max-width: 380px;
+  font-family: var(--font-mono);
+  color: var(--text);
+  border: 1px solid var(--paper-line);
+  box-shadow: var(--shadow-card);
+  padding: 26px 24px 18px;
+  position: relative;
+}
+.receipt::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 14px;
+  background:
+    linear-gradient(135deg, transparent 50%, var(--paper) 50%) 0 0,
+    linear-gradient(45deg, transparent 50%, var(--paper) 50%) 0 0;
+  background-size: 14px 14px;
+  background-repeat: repeat-x;
+}
+.receipt-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 2px;
+}
+.receipt-sub {
+  text-align: center;
+  font-size: 0.68rem;
+  color: var(--text-mute);
+  margin-bottom: 14px;
+}
+.receipt hr {
+  border: none;
+  border-top: 1px dashed var(--paper-line);
+  margin: 14px 0;
+}
+.receipt-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  margin-bottom: 6px;
+}
+.receipt-line .val { font-weight: 600; }
+
+.receipt-badge {
+  text-align: center;
+  padding: 10px;
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin: 14px 0 6px;
+  letter-spacing: 0.02em;
+}
+.receipt-badge.ok   { background: var(--teal-soft);  color: var(--teal); }
+.receipt-badge.bad  { background: var(--brick-soft); color: var(--brick); }
+
+.receipt-bar-track {
+  height: 10px;
+  background: var(--paper-line);
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 4px 0 2px;
+}
+.receipt-bar-fill { height: 100%; border-radius: 6px; transition: width .5s ease; }
+
+.receipt-risk {
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-mute);
+  margin-top: 10px;
+}
+.receipt-total {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1rem;
+  margin-top: 8px;
+}
+.receipt-empty {
+  text-align: center;
+  padding: 60px 10px;
+  color: var(--text-mute);
+  font-size: 0.85rem;
+  font-family: var(--font-body);
+}
+
+/* ---------------- METHOD SECTION ---------------- */
+.method-list {
+  counter-reset: step;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 18px;
+}
+@media (max-width: 900px) { .method-list { grid-template-columns: 1fr 1fr; } }
+.method-item {
+  border-top: 2px solid var(--ink);
+  padding-top: 12px;
+}
+.method-item .num {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--brick);
+}
+.method-item h4 {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  margin: 4px 0 6px;
+}
+.method-item p { font-size: 0.84rem; color: var(--text-mute); margin: 0; }
+
+/* ---------------- FOOTER ---------------- */
+footer {
+  background: var(--ink);
+  color: rgba(239,235,225,0.7);
+  padding: 34px 0;
+  font-size: 0.82rem;
+}
+footer a { color: var(--ochre-soft); text-decoration: none; }
+footer .foot-row {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------------- UTIL ---------------- */
+.tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+  border-radius: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}

@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins}
+
+\definecolor{ink}{HTML}{16233F}
+\definecolor{ochre}{HTML}{C8942F}
+\definecolor{brick}{HTML}{A8402F}
+\definecolor{teal}{HTML}{2E6B54}
+\definecolor{muted}{HTML}{5B564A}
+\definecolor{joseCol}{HTML}{2E6B54}
+\definecolor{ronaldCol}{HTML}{16233F}
+\definecolor{bgnote}{HTML}{F5F3EC}
+
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{1em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\small Guión -- Aula RAP}
+\lhead{\small Impacto del desempleo y subempleo -- Guayaquil 2023}
+\rfoot{\thepage}
+
+\newcommand{\hablante}[2]{%
+  \vspace{6pt}
+  \noindent{\Large\bfseries\color{#1} #2}
+  \vspace{2pt}
+  \par
+}
+\newcommand{\jose}[1]{\hablante{joseCol}{JOSÉ}\noindent #1\par}
+\newcommand{\ronald}[1]{\hablante{ronaldCol}{RONALD}\noindent #1\par}
+
+\newcommand{\acot}[1]{\textit{\color{muted}(#1)}}
+\newcommand{\diapo}[2]{%
+  \begin{tcolorbox}[colback=ochre!12, colframe=ochre, boxrule=0.6pt, arc=1mm, left=6pt, right=6pt, top=3pt, bottom=3pt, width=\textwidth]
+  \small\color{ink}\bfseries DIAPOSITIVA #1 \textbullet\ #2
+  \end{tcolorbox}}
+
+\title{
+    {\Large\bfseries GUIÓN -- EXPOSICIÓN AULA RAP}\\[4pt]
+    {\normalsize Impacto del desempleo y subempleo en el consumo de los hogares ecuatorianos}
+}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\vspace{6pt}
+\hrule
+\vspace{6pt}
+\begin{center}
+\Large\bfseries\color{joseCol} BLOQUE 1 -- JOSÉ
+\end{center}
+\vspace{4pt}
+
+\diapo{1}{Portada}
+
+\jose{\acot{con energía, mirando al público} Buenas tardes. Imaginen esto: son las once de la noche, un jefe de hogar en Guayaquil acaba de recibir su sueldo... y ya sabe que no le va a alcanzar.
+
+Esa no es una historia inventada. Es la realidad de nueve de cada diez hogares en esta ciudad, y hoy junto a Ronald Cherrez les vamos a contar lo que encontramos al investigarlo.}
+
+\vspace{6pt}
+\diapo{2}{El problema}
+
+\jose{Todo empezó con una pregunta del profesor Bauz: ¿cómo afecta la condición laboral de un jefe de hogar a lo que su familia puede comprar? La encuesta que usamos, la ENEMDU del INEC, no pregunta directamente cuánto gasta la gente. Así que usamos otras pistas: el ingreso por persona, el acceso al seguro social, la vivienda. Y definimos un número clave: \textbf{784 dólares con 61 centavos}, lo que cuesta la Canasta Básica Familiar de un hogar de cuatro personas. Dividido entre cuatro, son \textbf{196 dólares por persona}: esa fue nuestra vara de medir.}
+
+\vspace{6pt}
+\diapo{3}{10,477 hogares, dos modelos reales}
+
+\jose{Para responder esto, analizamos la base oficial del INEC: más de trescientas mil personas a nivel nacional, filtradas hasta quedarnos con \textbf{10,477 hogares} de Guayaquil. Con esa información construimos modelos estadísticos reales: uno que estima el ingreso esperado de un hogar, y otro que calcula su probabilidad de caer en pobreza.
+
+\acot{remarcando el dato principal} ¿Y qué encontramos? Esto: el \textbf{37.1\% de los hogares en Guayaquil no cubre la canasta básica por persona}. Y se nota la diferencia entre trabajos: en el empleo adecuado no llega el 22\%, en el subempleo el 60\%, y en el desempleo abierto más del 70\%. El subempleo paga hasta \textbf{55\% menos} que un empleo pleno. Y el desempleo, hasta un \textbf{64\% menos}.
+
+\acot{entregando la palabra, mirando a Ronald y luego al público} Y esto todavía no es lo más fuerte que encontramos. Ronald les cuenta el resto.}
+
+\vspace{14pt}
+\hrule
+\vspace{6pt}
+\begin{center}
+\Large\bfseries\color{ronaldCol} BLOQUE 2 -- RONALD
+\end{center}
+\vspace{4pt}
+
+\diapo{4}{Una brecha que no golpea igual a todos}
+
+\ronald{\acot{tono firme, retomando sin pausa larga} Gracias, José. Hay algo que no podemos dejar pasar: en los hogares con trabajo no remunerado, el \textbf{40\% de las mujeres} jefas de hogar vive en pobreza, frente al 24.6\% de los hombres en esa misma condición. La precariedad laboral en Guayaquil no golpea igual a todos.
+
+Y solo el 80\% de quienes tienen empleo adecuado están afiliados al seguro social. En el subempleo, esa cifra cae a menos del 4\%. Es decir, la mayoría de las personas en Guayaquil, además de ganar menos, tampoco tiene ninguna protección si algo sale mal.}
+
+\vspace{6pt}
+\diapo{5}{Boleta de Vulnerabilidad Económica}
+
+\ronald{\acot{con entusiasmo} Con estos hallazgos construimos una aplicación web: la \textbf{``Boleta de Vulnerabilidad Económica''}, donde cualquier persona, sin saber de estadística, ve estos resultados en gráficos interactivos. Incluye un simulador: cualquiera ingresa su condición laboral, su edad, su nivel de estudios, y en segundos recibe una estimación de si su ingreso cubriría la canasta básica y qué tan en riesgo está de caer en pobreza. Todo calculado con los mismos modelos que entrenamos con los datos reales de Guayaquil.}
+
+\vspace{6pt}
+\diapo{6}{Cierre}
+
+\ronald{Este proyecto nos enseñó que los datos no sirven de mucho guardados en una tabla. Sirven cuando alguien, sin saber programar, puede entender su propia realidad económica.
+
+\acot{con calidez, cerrando, mirando al público} Empezamos con una pregunta simple. Terminamos entendiendo algo que ningún libro nos había dicho tan claro: en Guayaquil, tener trabajo no siempre significa poder comer bien.
+
+Muchas gracias.}
+
+\end{document}

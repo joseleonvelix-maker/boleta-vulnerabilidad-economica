@@ -1,0 +1,252 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{amsmath}
+
+\definecolor{ink}{HTML}{16233F}
+\definecolor{ochre}{HTML}{C8942F}
+\definecolor{brick}{HTML}{A8402F}
+\definecolor{teal}{HTML}{2E6B54}
+\definecolor{codebg}{HTML}{F5F3EC}
+
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{1em}{}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=ink,
+    urlcolor=teal,
+    citecolor=ink
+}
+
+\lstset{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{gray!40},
+    keywordstyle=\color{ink}\bfseries,
+    commentstyle=\color{teal},
+    stringstyle=\color{brick}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\small Impacto del desempleo y subempleo -- Guayaquil 2023}
+\lhead{\small Fase II: Aplicación web}
+\rfoot{\thepage}
+
+\title{
+    {\Large\bfseries ESCUELA SUPERIOR POLITÉCNICA DEL LITORAL}\\[2pt]
+    {\normalsize Facultad de Ciencias Naturales y Matemáticas}\\[20pt]
+    {\huge\bfseries Impacto del desempleo y subempleo\\ en el consumo de los hogares ecuatorianos}\\[8pt]
+    {\large Fase II: Desarrollo de la aplicación web de visualización y simulación}
+}
+\author{Ronald Cherrez \and Daniel Flores \and José León}
+\date{Asignatura: Ingeniería de Datos \\ Docente: Sergio Bauz \\[8pt] \today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\newpage
+
+\tableofcontents
+\newpage
+
+\section{Introducción}
+
+El presente informe documenta la segunda fase del proyecto \textit{Impacto del desempleo y subempleo en el consumo de los hogares ecuatorianos}, correspondiente al desarrollo de una capa de presentación web que traduce los hallazgos estadísticos obtenidos en la fase de análisis (SQL Server + R) hacia una herramienta interactiva accesible para usuarios no técnicos.
+
+Mientras que la primera fase se centró en el ciclo completo de ingeniería de datos --extracción, transformación y modelamiento estadístico sobre los microdatos de la ENEMDU 2023--, esta segunda fase aborda el problema de \textbf{transferencia de conocimiento}: ¿cómo comunicar los resultados de un modelo econométrico a una persona que no sabe interpretar un coeficiente de regresión ni un \textit{odds ratio}?
+
+La respuesta implementada es una aplicación web, denominada \textbf{``Boleta de Vulnerabilidad Económica''}, que cumple una doble función:
+
+\begin{enumerate}
+    \item Un \textbf{observatorio} con cinco visualizaciones interactivas (Highcharts) que replican los hallazgos del análisis bivariante realizado en R.
+    \item Un \textbf{simulador personalizado} que aplica en tiempo real los coeficientes reales de los modelos MCO y LOGIT ajustados sobre los 10,477 hogares de Guayaquil, permitiendo que cualquier persona ingrese su propio perfil laboral y reciba una estimación de su ingreso esperado y su probabilidad de pobreza.
+\end{enumerate}
+
+\section{Arquitectura técnica}
+
+\subsection{Visión general del pipeline}
+
+El proyecto migró de una arquitectura analítica (SQL Server $\rightarrow$ R) a una arquitectura de producto (MySQL $\rightarrow$ PHP $\rightarrow$ JavaScript/Highcharts), preservando la trazabilidad estadística en cada paso:
+
+\begin{center}
+\begin{tabular}{@{}p{2.6cm}p{3.2cm}p{7.5cm}@{}}
+\toprule
+\textbf{Etapa} & \textbf{Herramienta} & \textbf{Función} \\
+\midrule
+Origen de datos & ENEMDU 2023 (INEC) & 345,174 personas / 105,237 viviendas a nivel nacional \\
+Depuración & SQL Server & Filtrado a 10,477 jefes de hogar de Guayaquil (\texttt{hogar\_guayaquil}) \\
+Modelamiento & R (\texttt{lm}, \texttt{glm}) & Ajuste de modelos MCO (log-ingreso) y LOGIT (pobreza) \\
+Migración & CSV $\rightarrow$ MySQL & Exportación de la tabla analítica al motor del servidor web \\
+Backend & PHP (mysqli) & API REST que expone agregados en JSON y aplica los coeficientes del modelo \\
+Frontend & HTML/CSS/JS + Highcharts & Observatorio de 5 gráficos + formulario simulador \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Migración de SQL Server a MySQL}
+
+Dado que el motor PHP nativo de XAMPP se integra directamente con MySQL (a través de la extensión \texttt{mysqli}), se optó por exportar la tabla analítica final \texttt{hogar\_guayaquil} --ya limpia y con las variables recodificadas-- en lugar de replicar todo el pipeline SQL Server dentro de MySQL. El proceso fue:
+
+\begin{enumerate}
+    \item Exportación de \texttt{dbProyecto.dbo.hogar\_guayaquil} a un archivo plano CSV mediante el asistente \textit{Export Data} de SQL Server Management Studio.
+    \item Creación de la base \texttt{economia\_guayaquil} en MySQL, con una tabla estructuralmente idéntica (todas las columnas en \texttt{VARCHAR}, replicando la convención de importación segura utilizada en la fase 1).
+    \item Creación de una \textbf{vista} (\texttt{hogar\_guayaquil\_v}) que aplica \texttt{CAST} y \texttt{REPLACE} sobre los campos numéricos con separador decimal de coma (\texttt{ingpc}, \texttt{ingrl}), evitando que la lógica de limpieza se disperse por los distintos endpoints de la API.
+\end{enumerate}
+
+\begin{lstlisting}[language=SQL, caption={Vista de limpieza numérica en MySQL}]
+CREATE OR REPLACE VIEW hogar_guayaquil_v AS
+SELECT
+  id, id_hogar, condicion_laboral,
+  CAST(REPLACE(ingrl, ',', '.') AS DECIMAL(10,2)) AS ingrl_num,
+  CAST(REPLACE(ingpc, ',', '.') AS DECIMAL(10,2)) AS ingpc_num,
+  cubre_canasta, es_pobre, es_pobre_extremo, sexo,
+  CAST(p03 AS UNSIGNED) AS edad,
+  nivel_instruccion, tiene_iess, tipo_vivienda,
+  CAST(vi06 AS UNSIGNED) AS cuartos
+FROM hogar_guayaquil;
+\end{lstlisting}
+
+\subsection{Backend: API en PHP}
+
+Siguiendo la convención de programación vista en clase (\texttt{mysqli}, conexión directa, sin capas de abstracción como PDO o ORM), se implementó una API REST minimalista con dos archivos principales:
+
+\begin{itemize}
+    \item \textbf{\texttt{api/data.php}}: expone seis endpoints (\texttt{condact}, \texttt{brecha}, \texttt{cbf}, \texttt{pobreza\_sexo}, \texttt{iess}, \texttt{resumen}) que ejecutan agregaciones SQL (\texttt{GROUP BY}, \texttt{SUM CASE WHEN}) sobre la vista limpia y devuelven el resultado codificado en JSON mediante \texttt{json\_encode()}.
+    \item \textbf{\texttt{api/simulate.php}}: recibe el perfil de un usuario (condición laboral, sexo, edad, nivel de instrucción, afiliación al IESS, hacinamiento) vía \texttt{POST} en formato JSON, y calcula en el servidor la predicción de ambos modelos estadísticos.
+\end{itemize}
+
+\subsection{El simulador: modelos reales aplicados en producción}
+
+El componente más relevante desde el punto de vista de la ingeniería de datos es que \texttt{simulate.php} \textbf{no invoca a R en tiempo real} --lo cual sería inviable en un hosting compartido--, sino que replica manualmente en PHP los coeficientes ya ajustados, siguiendo la forma funcional exacta de cada modelo.
+
+\paragraph{Modelo MCO.} La variable dependiente es el logaritmo del ingreso per cápita del hogar:
+
+\begin{equation}
+\widehat{\log(\text{ingpc})} = \beta_0 + \sum_j \beta_j \, \text{condición}_j + \beta_{\text{sexo}} + \beta_{\text{edad}} \cdot \text{edad} + \sum_k \gamma_k \, \text{instrucción}_k + \beta_{\text{formal}} + \beta_{\text{viv}} + \beta_{\text{hacin}} \cdot \text{hacinamiento}
+\end{equation}
+
+con $\beta_0 = 5.309$ como intercepto y coeficientes de condición laboral que van desde $-0.222$ (desempleo oculto) hasta $-0.831$ (desempleo abierto), replicando exactamente los valores obtenidos en R.
+
+\paragraph{Modelo LOGIT.} La variable dependiente es la probabilidad de pobreza por ingresos:
+
+\begin{equation}
+\hat{p}(\text{pobre}=1) = \frac{1}{1 + e^{-z}}, \qquad z = \beta_0 + \sum_j \beta_j \, \text{condición}_j + \dots
+\end{equation}
+
+con $\beta_0 = -0.797$. Los coeficientes más determinantes son los de \textit{empleo no remunerado} ($\beta=3.397$, $OR=29.9$) y \textit{subempleo por insuficiencia de horas} ($\beta=2.759$, $OR=15.8$), consistentes con el análisis bivariante de la fase 1.
+
+Este diseño --coeficientes fijos calculados una sola vez en R, aplicados dinámicamente en PHP-- constituye una práctica estándar de \textit{model serving} en ingeniería de datos: separa el entrenamiento (offline, costoso, en R) de la inferencia (online, ligera, en el servidor web).
+
+\subsection{Frontend: observatorio de cinco visualizaciones}
+
+Utilizando la librería Highcharts, se construyeron cinco gráficos que consumen los endpoints de \texttt{data.php} mediante \texttt{fetch()} asíncrono:
+
+\begin{enumerate}
+    \item \textbf{Distribución por condición laboral} -- gráfico de barras horizontales.
+    \item \textbf{Brecha de ingreso respecto al empleo adecuado} -- barras horizontales ordenadas descendentemente.
+    \item \textbf{Cobertura de la Canasta Básica Familiar} -- barras apiladas al 100\%.
+    \item \textbf{Tasa de pobreza por condición laboral y sexo} -- barras agrupadas.
+    \item \textbf{Acceso al IESS por condición laboral} -- barras horizontales, proxy de formalidad.
+\end{enumerate}
+
+Cada gráfico reproduce, con datos servidos en vivo desde MySQL, los mismos hallazgos documentados estáticamente en el informe de la fase 1 (Figuras 1, 7, 8, 9 y 10 del informe anterior), cerrando el ciclo entre el análisis exploratorio y el producto final.
+
+\subsection{Diseño de interfaz}
+
+Se optó deliberadamente por no replicar la estética genérica de un \textit{dashboard} corporativo. El concepto visual --denominado ``Boleta de Vulnerabilidad Económica''-- presenta el resultado del simulador como un recibo de mercado: tipografía monoespaciada, borde perforado, y una barra de progreso que compara el ingreso estimado del usuario contra el umbral de la Canasta Básica Familiar. Esta decisión de diseño conecta directamente el artefacto visual con el objeto de estudio (la capacidad de consumo de bienes básicos), reforzando la comunicación del hallazgo central del proyecto: la insuficiencia estructural del ingreso frente al costo de vida en Guayaquil.
+
+\subsection{Evidencia de funcionamiento}
+
+La Figura~\ref{fig:simulador} muestra el simulador funcionando en un caso de prueba real, ejecutado sobre el entorno local (XAMPP). El formulario captura el perfil del usuario y la ``boleta'' resultante refleja, en tiempo real, la salida de ambos modelos estadísticos.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{../img/captura_simulador.png}
+\caption{Simulador en funcionamiento -- caso de prueba: subempleo por insuficiencia de horas, hombre, 35 años, bachillerato, 5 personas en el hogar (2 cuartos), con afiliación al IESS. El sistema calcula un ingreso per cápita estimado de \$100.46, una cobertura de la canasta per cápita de 51.2\% y una probabilidad de pobreza de 16.7\%.}
+\label{fig:simulador}
+\end{figure}
+
+Este resultado es consistente con la teoría económica subyacente: el hacinamiento elevado (2.5 personas por cuarto) penaliza fuertemente el ingreso estimado por el modelo MCO, en línea con el coeficiente negativo $\beta_{\text{hacin}} = -0.248$ obtenido durante el ajuste en R.
+
+\section{Resultados de la fase II}
+
+\subsection{Validación del simulador}
+
+La Figura~\ref{fig:simulador} (ver sección~2.6) evidencia visualmente el mismo caso de prueba documentado a continuación, permitiendo verificar la trazabilidad entre el modelo ajustado en R y la respuesta numérica devuelta por la API:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Perfil ingresado} & \textbf{Resultado del simulador} \\
+\midrule
+Subempleo por insuficiencia de horas & Ingreso estimado: \$100.46 \\
+Hombre, 35 años, Bachillerato & Cobertura canasta p.c.: 51.2\% \\
+5 personas en el hogar, 2 cuartos & Probabilidad de pobreza: 16.7\% \\
+Con IESS & Comparado con promedio real del grupo: \$206.39 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+El resultado es consistente: el hacinamiento elevado (2.5 personas por cuarto) penaliza fuertemente el ingreso estimado por el modelo MCO, reflejando el coeficiente negativo $\beta_{\text{hacin}} = -0.248$ obtenido en la fase de modelamiento.
+
+\subsection{Despliegue}
+
+La aplicación se desplegó localmente sobre XAMPP (Apache + MySQL + PHP) para efectos de desarrollo y pruebas, replicando en \texttt{localhost} el comportamiento completo de la API y el simulador. Adicionalmente, se evaluó el despliegue en un proveedor de \textit{hosting} gratuito para exposición pública, identificándose limitaciones de disponibilidad propias del proveedor (interrupciones del servicio DNS en subdominios gratuitos), documentadas como una lección de infraestructura relevante para el ciclo de vida de aplicaciones de datos en entornos de bajo costo.
+
+\subsection{Corrección metodológica: unidad de medida del umbral de canasta}
+\label{subsec:aclaracion}
+
+Durante la validación del simulador se detectó una inconsistencia: un hogar cuyo ingreso per cápita cubría apenas el 12.8\% de la canasta obtenía una probabilidad de pobreza relativamente baja (16.7\%). La revisión mostró que la causa era un error de unidades en la variable proxy \texttt{cubre\_canasta}, y no un problema del modelo. El estudio manejaba dos umbrales oficiales del INEC con niveles de aplicación distintos:
+
+\begin{center}
+\begin{tabular}{@{}p{4.2cm}p{2.6cm}p{6.5cm}@{}}
+\toprule
+\textbf{Umbral} & \textbf{Valor (dic. 2023)} & \textbf{Nivel de aplicación} \\
+\midrule
+Línea de pobreza por ingresos (INEC) & \$90.08 & \textbf{Per cápita} -- monto mínimo mensual por persona para no ser clasificado como pobre. \\
+Canasta Básica Familiar (CBF) & \$784.61 & \textbf{Hogar completo} -- costo total para un hogar tipo de 4 miembros. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La variable \texttt{es\_pobre}, calculada por el INEC y usada como variable dependiente del LOGIT, compara el ingreso per cápita (\texttt{ingpc}) con la línea per cápita de \$90.08, por lo que sus unidades son consistentes. En cambio, la primera versión de \texttt{cubre\_canasta} comparaba ese mismo \texttt{ingpc}, que ya es un valor por persona, con los \$784.61 del hogar completo. Con esa comparación el 92.2\% de los jefes de hogar aparecía como ``no cubre'', una cifra inflada por mezclar unidades.
+
+\textbf{Corrección aplicada.} Se divide la CBF entre los 4 miembros del hogar tipo, de modo que el umbral queda en $784.61/4 = \$196.15$ por persona, comparable con \texttt{ingpc}. Con este criterio el 37.1\% de los jefes de hogar no cubre la canasta per cápita (92.2\% con el criterio anterior). Como análisis de sensibilidad, se usó el tamaño real de cada hogar (media de 3.44 personas en la muestra) y se comparó el ingreso total del hogar (\texttt{ingpc} $\times$ tamaño) con los \$784.61 completos: en ese caso el 51.6\% no cubre. Se reporta el 37.1\% como cifra principal por ser el criterio compatible con el simulador, y el 51.6\% como cota alternativa.
+
+Con el criterio corregido el simulador es coherente: el caso de prueba tiene un ingreso estimado de \$100.46, que está por encima de la línea de pobreza (\$90.08) pero cubre solo el 51.2\% del umbral de la canasta per cápita, con una probabilidad de pobreza de 16.7\%.
+
+\section{Conclusiones de la fase II}
+
+\begin{enumerate}
+    \item Se demostró la viabilidad de \textbf{trasladar un modelo estadístico ajustado en R hacia un entorno de producción PHP} sin necesidad de infraestructura de \textit{machine learning} especializada, mediante la técnica de extracción manual de coeficientes.
+    \item La separación entre \textbf{entrenamiento offline} (R, sobre SQL Server) e \textbf{inferencia online} (PHP, sobre MySQL) constituye un patrón de ingeniería de datos reproducible para proyectos académicos con recursos limitados.
+    \item El simulador personalizado transforma un hallazgo estadístico abstracto --``el subempleo tiene un \textit{odds ratio} de 15.8 para pobreza''-- en una experiencia comprensible para cualquier usuario, cumpliendo el objetivo de democratización de la información planteado en la introducción del proyecto.
+    \item Los cinco gráficos del observatorio replican y confirman, con datos servidos en vivo, los hallazgos centrales de la fase de análisis exploratorio: el 37.1\% de los hogares de Guayaquil no cubre la canasta básica per cápita, con valores de 60.0\% en subempleo y 22.1\% en empleo adecuado.
+    \item La corrección del umbral de \texttt{cubre\_canasta} (sección~\ref{subsec:aclaracion}) muestra la importancia de revisar la unidad de medida (per cápita vs. hogar) al construir variables proxy: la cifra pasó de 92.2\% a 37.1\%.
+\end{enumerate}
+
+\section*{Referencias}
+\begin{enumerate}
+    \item Instituto Nacional de Estadística y Censos (INEC). \textit{Encuesta Nacional de Empleo, Desempleo y Subempleo (ENEMDU)}. Ecuador, 2023.
+    \item Instituto Nacional de Estadística y Censos (INEC). \textit{Boletín Técnico N° 02-2024-ENEMDU: Pobreza y Desigualdad, diciembre 2023}. Línea de pobreza per cápita: \$90.08; línea de pobreza extrema: \$50.76.
+    \item Highcharts JS -- Highsoft AS. \url{https://www.highcharts.com}
+    \item PHP Documentation -- \texttt{mysqli} extension. \url{https://www.php.net/mysqli}
+\end{enumerate}
+
+\end{document}

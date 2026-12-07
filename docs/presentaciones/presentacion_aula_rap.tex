@@ -1,0 +1,151 @@
+\documentclass[10pt,aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{tikz}
+\usepackage{booktabs}
+
+\definecolor{ink}{HTML}{16233F}
+\definecolor{paper}{HTML}{EFEBE1}
+\definecolor{paper2}{HTML}{F7F4EC}
+\definecolor{ochre}{HTML}{C8942F}
+\definecolor{ochreSoft}{HTML}{E8C97C}
+\definecolor{brick}{HTML}{A8402F}
+\definecolor{teal}{HTML}{2E6B54}
+\definecolor{muted}{HTML}{5B564A}
+
+\setbeamertemplate{navigation symbols}{}
+\usetheme{default}
+\setbeamercolor{background canvas}{bg=paper2}
+\setbeamercolor{frametitle}{bg=ink, fg=paper2}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{normal text}{fg=black}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamertemplate{itemize item}{\color{brick}\textbullet}
+
+\setbeamertemplate{footline}{
+  \leavevmode
+  \hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=2.4ex,dp=1ex,left,leftskip=1em]{ink}
+  \color{paper2}\tiny Guayaquil 2023 -- ENEMDU \hfill Boleta de Vulnerabilidad Económica \hfill \insertframenumber/\inserttotalframenumber \hspace{1em}
+  \end{beamercolorbox}}
+}
+
+\title{\textbf{Impacto del desempleo y subempleo\\en el consumo de los hogares ecuatorianos}}
+\author{José León \quad Ronald Cherrez}
+\institute{ESPOL -- Ingeniería de Datos}
+\date{Aula RAP}
+
+\begin{document}
+
+% ---------------- PORTADA ----------------
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[ink] (current page.south west) rectangle (current page.north east);
+  \node[align=center, text=ochreSoft, font=\tiny\ttfamily] at ([yshift=2.2cm]current page.center)
+    {ENEMDU 2023 \textbullet\ INEC \textbullet\ GUAYAQUIL};
+  \node[align=center, text=paper2, font=\Huge\bfseries] at ([yshift=0.7cm]current page.center)
+    {Impacto del desempleo y subempleo};
+  \node[align=center, text=ochreSoft, font=\Large\bfseries\itshape] at ([yshift=-0.3cm]current page.center)
+    {en el consumo de los hogares ecuatorianos};
+  \node[align=center, text=paper2, font=\small] at ([yshift=-1.7cm]current page.center)
+    {José León \quad\textbullet\quad Ronald Cherrez};
+  \node[align=center, text=paper2!70, font=\footnotesize] at ([yshift=-2.2cm]current page.center)
+    {ESPOL -- Ingeniería de Datos};
+\end{tikzpicture}
+\end{frame}
+}
+
+% ---------------- 1. EL PROBLEMA (bloque José) ----------------
+\begin{frame}{El problema}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\small
+\begin{itemize}
+    \item ¿Cómo afecta la condición laboral de un jefe de hogar a lo que su familia puede comprar?
+    \item La ENEMDU \textbf{no mide gasto directo} del hogar.
+    \item Usamos \textbf{variables proxy}: ingreso per cápita, cobertura de la Canasta Básica Familiar, IESS.
+\end{itemize}
+\end{column}
+\begin{column}{0.45\textwidth}
+\centering
+\begin{tikzpicture}
+  \node[draw=brick, thick, fill=paper, rounded corners, align=center, inner sep=10pt] {
+    \color{brick}\Large\bfseries \$196.15 \\[2pt]
+    \color{muted}\small Canasta básica por persona\\ (\$784.61 / 4), dic. 2023
+  };
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------- 2. METODOLOGIA + HALLAZGO 1 (bloque José) ----------------
+\begin{frame}{10,477 hogares, dos modelos reales}
+\small
+\begin{itemize}
+    \item Filtramos la ENEMDU 2023: de 345 mil personas a nivel nacional, a \textbf{10,477 jefes de hogar} de Guayaquil.
+    \item Entrenamos dos modelos estadísticos: uno que estima el \textbf{ingreso esperado}, y otro que calcula la \textbf{probabilidad de pobreza}.
+\end{itemize}
+\vspace{10pt}
+\centering
+\begin{tikzpicture}
+\node[draw=brick, very thick, fill=paper, rounded corners, minimum width=6cm, minimum height=2cm, align=center] {
+  \color{brick}\huge\bfseries 37.1\%\\[2pt]
+  \color{muted}\small de los hogares NO cubre la canasta básica per cápita
+};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------- 3. HALLAZGOS 2 (bloque Ronald) ----------------
+\begin{frame}{Una brecha que no golpea igual a todos}
+\small
+\begin{itemize}
+    \item El subempleo paga hasta \textbf{55\% menos} que un empleo pleno; el desempleo, hasta \textbf{64\% menos}.
+    \item En trabajo no remunerado: \textbf{40\% de mujeres} jefas de hogar en pobreza, vs. \textbf{24.6\%} de hombres.
+    \item Empleo adecuado con IESS: \textbf{80\%}. Subempleo con IESS: \textbf{menos del 4\%}.
+\end{itemize}
+\vspace{10pt}
+\centering
+\Large\color{ink}\bfseries Ganan menos, y no tienen ninguna protección.
+\end{frame}
+
+% ---------------- 4. LA APP (bloque Ronald) ----------------
+\begin{frame}{Boleta de Vulnerabilidad Económica}
+\small
+Una aplicación web donde cualquier persona, sin saber de estadística, puede:
+\begin{itemize}
+    \item Ver estos hallazgos en gráficos interactivos.
+    \item Ingresar su propio perfil laboral y recibir, en segundos:
+    \begin{itemize}
+        \footnotesize
+        \item Su ingreso per cápita estimado
+        \item Si cubriría la Canasta Básica Familiar
+        \item Su probabilidad de caer en pobreza
+    \end{itemize}
+\end{itemize}
+\vspace{8pt}
+\centering
+\small\color{muted} Calculado con los mismos modelos entrenados sobre los 10,477 hogares reales de Guayaquil.
+\end{frame}
+
+% ---------------- 5. CIERRE ----------------
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[ink] (current page.south west) rectangle (current page.north east);
+  \node[align=center, text=paper2, font=\Large\bfseries] at ([yshift=0.6cm]current page.center)
+    {En Guayaquil, tener trabajo};
+  \node[align=center, text=ochreSoft, font=\Large\bfseries] at ([yshift=-0.1cm]current page.center)
+    {no siempre significa poder comer bien};
+  \node[align=center, text=paper2, font=\huge\bfseries] at ([yshift=-1.4cm]current page.center)
+    {Gracias};
+  \node[align=center, text=paper2!60, font=\footnotesize] at ([yshift=-2.1cm]current page.center)
+    {José León \quad Ronald Cherrez -- ESPOL, Ingeniería de Datos};
+\end{tikzpicture}
+\end{frame}
+}
+
+\end{document}

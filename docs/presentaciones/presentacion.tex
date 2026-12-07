@@ -1,0 +1,283 @@
+\documentclass[10pt,aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{amsmath}
+
+% ---------- Paleta "Boleta de Vulnerabilidad" ----------
+\definecolor{ink}{HTML}{16233F}
+\definecolor{paper}{HTML}{EFEBE1}
+\definecolor{paper2}{HTML}{F7F4EC}
+\definecolor{ochre}{HTML}{C8942F}
+\definecolor{ochreSoft}{HTML}{E8C97C}
+\definecolor{brick}{HTML}{A8402F}
+\definecolor{teal}{HTML}{2E6B54}
+\definecolor{muted}{HTML}{5B564A}
+
+\setbeamertemplate{navigation symbols}{}
+\usetheme{default}
+\setbeamercolor{background canvas}{bg=paper2}
+\setbeamercolor{frametitle}{bg=ink, fg=paper2}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{normal text}{fg=black}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamertemplate{itemize item}{\color{brick}\textbullet}
+\setbeamertemplate{itemize subitem}{\color{teal}\textbullet}
+
+\setbeamertemplate{footline}{
+  \leavevmode
+  \hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=2.4ex,dp=1ex,left,leftskip=1em]{ink}
+  \color{paper2}\tiny Guayaquil 2023 -- ENEMDU \hfill Boleta de Vulnerabilidad Económica \hfill \insertframenumber/\inserttotalframenumber \hspace{1em}
+  \end{beamercolorbox}}
+}
+
+\title{\textbf{Impacto del desempleo y subempleo\\en el consumo de los hogares ecuatorianos}}
+\subtitle{Guayaquil 2023 -- De los datos ENEMDU a una aplicación web}
+\author{Ronald Cherrez \quad Daniel Flores \quad José León}
+\institute{Escuela Superior Politécnica del Litoral \\ Ingeniería de Datos -- Prof. Sergio Bauz}
+\date{\today}
+
+\begin{document}
+
+% ---------------- PORTADA ----------------
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[ink] (current page.south west) rectangle (current page.north east);
+  \node[align=center, text=ochreSoft, font=\tiny\ttfamily] at ([yshift=2.6cm]current page.center)
+    {ENEMDU 2023 \textbullet\ INEC \textbullet\ CIUDAD DE GUAYAQUIL};
+  \node[align=center, text=paper2, font=\Huge\bfseries] at ([yshift=1.0cm]current page.center)
+    {Impacto del desempleo y subempleo};
+  \node[align=center, text=ochreSoft, font=\Large\bfseries\itshape] at ([yshift=0.1cm]current page.center)
+    {en el consumo de los hogares ecuatorianos};
+  \node[align=center, text=paper2!80, font=\normalsize] at ([yshift=-0.8cm]current page.center)
+    {De los microdatos ENEMDU a una boleta interactiva de vulnerabilidad};
+  \node[align=center, text=paper2, font=\small] at ([yshift=-2.3cm]current page.center)
+    {Ronald Cherrez \quad Daniel Flores \quad José León};
+  \node[align=center, text=paper2!70, font=\footnotesize] at ([yshift=-2.9cm]current page.center)
+    {ESPOL -- Ingeniería de Datos};
+\end{tikzpicture}
+\end{frame}
+}
+
+% ---------------- 1. PROBLEMA ----------------
+\begin{frame}{El problema}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\begin{itemize}
+    \item El mercado laboral de Guayaquil combina \textbf{empleo adecuado, subempleo, desempleo e inactividad}.
+    \item La ENEMDU \textbf{no mide gasto directo} del hogar.
+    \item Usamos \textbf{variables proxy}: ingreso per cápita, cobertura de Canasta Básica Familiar (CBF), pobreza, acceso al IESS.
+\end{itemize}
+\vspace{6pt}
+\begin{block}{\small Pregunta de investigación}
+\small ¿Cómo afecta la condición laboral del jefe de hogar a la capacidad de consumo familiar en Guayaquil, 2023?
+\end{block}
+\end{column}
+\begin{column}{0.45\textwidth}
+\centering
+\begin{tikzpicture}
+  \node[draw=brick, thick, fill=paper, rounded corners, align=center, inner sep=10pt] {
+    \color{brick}\Large\bfseries \$196.15 \\[2pt]
+    \color{muted}\small Canasta básica por persona\\ (\$784.61 / 4), dic. 2023
+  };
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------- 2B. REVISION BIBLIOGRAFICA ----------------
+\begin{frame}{Antes de tocar datos, leímos}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\small
+\begin{itemize}
+    \item Revisión de \textbf{más de 10 artículos científicos}: Scopus, Web of Science, Google Scholar.
+    \item Desde estudios ecuatorianos sobre subempleo hasta papers noruegos sobre desempleo y consumo.
+    \item Esta revisión definió \textbf{qué variables usar} en una encuesta con cientos de columnas codificadas (\texttt{p44f}, \texttt{vi09}, \texttt{condact}...).
+\end{itemize}
+\end{column}
+\begin{column}{0.45\textwidth}
+\centering
+\begin{tikzpicture}
+\node[draw=ink, thick, fill=paper, rounded corners, minimum width=4cm, minimum height=2.6cm, align=center] {
+  \color{ink}\Large\bfseries 10+\\[2pt]
+  \color{muted}\small artículos científicos\\ revisados
+};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------- 2. METODOLOGIA / PIPELINE ----------------
+\begin{frame}{Metodología: de la encuesta al producto}
+\centering
+\begin{tikzpicture}[
+  box/.style={rectangle, draw=ink, fill=paper, rounded corners, minimum width=2.05cm, minimum height=1.25cm, align=center, font=\scriptsize},
+  arr/.style={->, thick, ink}
+]
+\node[box] (a) {ENEMDU 2023\\[1pt]\tiny 345K personas};
+\node[box, right=0.35cm of a, fill=ochreSoft] (b) {SQL Server\\[1pt]\tiny filtrado Guayaquil};
+\node[box, right=0.35cm of b] (c) {R\\[1pt]\tiny MCO + LOGIT};
+\node[box, right=0.35cm of c, fill=teal!25] (d) {MySQL\\[1pt]\tiny migración};
+\node[box, right=0.35cm of d] (e) {PHP\\[1pt]\tiny API JSON};
+\node[box, right=0.35cm of e, fill=brick!20] (f) {Highcharts\\[1pt]\tiny web app};
+
+\foreach \x/\y in {a/b, b/c, c/d, d/e, e/f}
+  \draw[arr] (\x) -- (\y);
+\end{tikzpicture}
+
+\vspace{14pt}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\small\textbf{Fase I -- Análisis}\\
+\footnotesize 10,477 jefes de hogar de Guayaquil, 3 tablas SQL, modelos MCO y LOGIT ponderados por factor de expansión.
+\end{column}
+\begin{column}{0.5\textwidth}
+\small\textbf{Fase II -- Producto}\\
+\footnotesize Migración a MySQL, backend PHP, 5 visualizaciones + simulador interactivo.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------- 3. HALLAZGOS CLAVE ----------------
+\begin{frame}{Hallazgos: la brecha es estructural}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\centering
+\begin{tikzpicture}
+\node[draw=brick, very thick, fill=paper, rounded corners, minimum width=4.3cm, minimum height=2.1cm, align=center] {
+  \color{brick}\huge\bfseries 37.1\%\\[2pt]
+  \color{muted}\small de los hogares NO cubre\\ la canasta básica per cápita
+};
+\end{tikzpicture}
+\vspace{8pt}
+\centering
+\begin{tikzpicture}
+\node[draw=ink, thick, fill=paper, rounded corners, minimum width=4.3cm, minimum height=1.6cm, align=center] {
+  \color{ink}\Large\bfseries 55.4\% -- 63.8\%\\[2pt]
+  \color{muted}\footnotesize brecha de ingreso: subempleo y\\ desempleo vs. empleo adecuado
+};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.5\textwidth}
+\small
+\begin{itemize}
+    \item La falta de cobertura crece con la precariedad: \textbf{22.1\%} en empleo adecuado, \textbf{60.0\%} en subempleo y \textbf{73.1\%} en desempleo abierto.
+    \item Solo \textbf{80.4\%} de empleo adecuado tiene IESS -- informalidad dentro de lo ``formal''.
+    \item \textbf{Brecha de género}: en empleo no remunerado, 40\% de pobreza en mujeres vs. 24.6\% en hombres.
+    \item Modelo LOGIT: subempleo tiene \textbf{OR = 15.8} para pobreza vs. empleo adecuado.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------- 4. LOS MODELOS ----------------
+\begin{frame}{Los modelos detrás de la app}
+\small
+\begin{block}{\small Modelo MCO -- ingreso esperado}
+\[
+\widehat{\log(\text{ingpc})} = 5.309 + \beta_{\text{condición}} + \beta_{\text{edad}} + \beta_{\text{instrucción}} + \beta_{\text{IESS}} - 0.248\cdot\text{hacinamiento}
+\]
+\end{block}
+\vspace{4pt}
+\begin{block}{\small Modelo LOGIT -- probabilidad de pobreza}
+\[
+\hat p(\text{pobre}) = \frac{1}{1+e^{-z}}, \quad z = -0.797 + \beta_{\text{condición}} + \beta_{\text{sexo}} + \beta_{\text{edad}} + \beta_{\text{instrucción}}
+\]
+\end{block}
+\vspace{6pt}
+\footnotesize\color{muted} Ambos modelos se entrenaron en \textbf{R} sobre los 10,477 hogares y sus coeficientes fueron llevados a \textbf{PHP} para inferencia en vivo -- sin depender de R en producción.
+\end{frame}
+
+% ---------------- 5. LA APP ----------------
+\begin{frame}{La aplicación: Boleta de Vulnerabilidad Económica}
+\small
+\textbf{Observatorio} -- 5 gráficos Highcharts en vivo desde MySQL:
+\begin{itemize}
+    \footnotesize
+    \item Distribución por condición laboral
+    \item Brecha de ingreso vs. empleo adecuado
+    \item Cobertura de la CBF
+    \item Pobreza por condición laboral y sexo
+    \item Acceso al IESS
+\end{itemize}
+\vspace{6pt}
+\textbf{Simulador} -- el usuario ingresa su perfil y recibe:
+\begin{itemize}
+    \footnotesize
+    \item Ingreso per cápita estimado \quad
+    \item \% de cobertura de la CBF \quad
+    \item Probabilidad de pobreza \quad
+    \item Comparación con el promedio real de su grupo
+\end{itemize}
+\end{frame}
+
+% ---------------- 5B. DEMO EN VIVO ----------------
+\begin{frame}{En vivo: así responde la boleta}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\small
+\textbf{Perfil ingresado:}
+\begin{itemize}
+    \footnotesize
+    \item Subempleo por insuficiencia de horas
+    \item Hombre, 35 años, Bachillerato
+    \item 5 personas en el hogar, 2 cuartos
+    \item Sin afiliación al IESS
+\end{itemize}
+\vspace{10pt}
+\small\color{muted} Este no es un dato de ejemplo: es exactamente lo que calcula la fórmula del modelo LOGIT entrenado en R, aplicada en vivo por PHP.
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering
+\begin{tikzpicture}
+\node[draw=ink, fill=paper, thick, rounded corners, minimum width=4.6cm, minimum height=5.2cm, align=center, font=\scriptsize\ttfamily] (r) {};
+\node[above=0.05cm of r.north, font=\bfseries\small] {Boleta Económica};
+\node[align=left, font=\footnotesize\ttfamily] at (r) {
+  Ingreso estimado \quad \$100.46\\[4pt]
+  Canasta p.c. \quad\ \ \$196.15\\[4pt]
+  Cobertura \hfill 51.2\%\\[10pt]
+  \fcolorbox{brick}{brick!20}{\parbox{3.6cm}{\centering\footnotesize\bfseries\color{brick} NO CUBRE LA CANASTA}}\\[10pt]
+  Prob. pobreza \hfill 16.7\%\\
+  \footnotesize Riesgo: \color{teal}BAJO
+};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------- 6. CONCLUSIONES ----------------
+\begin{frame}{Conclusiones}
+\begin{itemize}
+    \item La precariedad laboral en Guayaquil es \textbf{estructural, no marginal}: afecta incluso a hogares con empleo formalmente adecuado.
+    \item Separar \textbf{entrenamiento (R, offline)} de \textbf{inferencia (PHP, online)} permitió llevar un modelo estadístico real a una aplicación web sin infraestructura de ML.
+    \item La app convierte un hallazgo abstracto (\textit{odds ratio} = 15.8) en una experiencia \textbf{comprensible para cualquier persona}.
+    \item El ciclo completo de ingeniería de datos --SQL Server, R, MySQL, PHP, Highcharts-- queda documentado y es \textbf{reproducible}.
+\end{itemize}
+\vspace{10pt}
+\centering
+\Large\color{ink}\bfseries ¿Su empleo cubre la canasta básica de su hogar?
+\end{frame}
+
+% ---------------- CIERRE ----------------
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[ink] (current page.south west) rectangle (current page.north east);
+  \node[align=center, text=paper2, font=\huge\bfseries] at (current page.center)
+    {Gracias};
+  \node[align=center, text=ochreSoft, font=\small] at ([yshift=-1.2cm]current page.center)
+    {Ronald Cherrez \quad Daniel Flores \quad José León};
+  \node[align=center, text=paper2!60, font=\footnotesize] at ([yshift=-1.7cm]current page.center)
+    {ESPOL -- Ingeniería de Datos -- Guayaquil 2023};
+\end{tikzpicture}
+\end{frame}
+}
+
+\end{document}

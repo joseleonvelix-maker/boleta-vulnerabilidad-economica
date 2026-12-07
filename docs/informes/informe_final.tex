@@ -1,0 +1,445 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{float}
+
+\definecolor{ink}{HTML}{16233F}
+\definecolor{ochre}{HTML}{C8942F}
+\definecolor{brick}{HTML}{A8402F}
+\definecolor{teal}{HTML}{2E6B54}
+\definecolor{codebg}{HTML}{F5F3EC}
+
+\titleformat{\part}{\Huge\bfseries\color{ink}}{PARTE \thepart}{1em}{}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{ink}}{\thesubsubsection}{1em}{}
+
+\hypersetup{colorlinks=true, linkcolor=ink, urlcolor=teal, citecolor=ink}
+
+\lstset{
+    backgroundcolor=\color{codebg}, basicstyle=\ttfamily\footnotesize,
+    breaklines=true, frame=single, rulecolor=\color{gray!40},
+    keywordstyle=\color{ink}\bfseries, commentstyle=\color{teal}, stringstyle=\color{brick}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\small Impacto del desempleo y subempleo -- Guayaquil 2023}
+\lhead{\small Informe Final del Proyecto}
+\rfoot{\thepage}
+
+\title{
+    {\Large\bfseries ESCUELA SUPERIOR POLITÉCNICA DEL LITORAL}\\[2pt]
+    {\normalsize Facultad de Ciencias Naturales y Matemáticas}\\[24pt]
+    {\huge\bfseries Impacto del desempleo y subempleo\\ en el consumo de los hogares ecuatorianos}\\[10pt]
+    {\large Informe Final del Proyecto}\\[4pt]
+    {\normalsize Del análisis estadístico a la aplicación web -- Guayaquil, 2023}
+}
+\author{Ronald Cherrez \and Daniel Flores \and José León}
+\date{Asignatura: Ingeniería de Datos \\ Docente: Sergio Bauz \\[8pt] 20 de agosto de 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\newpage
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section*{Resumen ejecutivo}
+\addcontentsline{toc}{section}{Resumen ejecutivo}
+
+Este proyecto analiza cómo la condición laboral del jefe de hogar afecta la capacidad de consumo de los hogares de Guayaquil, utilizando los microdatos de la Encuesta Nacional de Empleo, Desempleo y Subempleo (ENEMDU) 2023 del INEC. El trabajo se desarrolló en dos fases complementarias: una fase de \textbf{análisis estadístico} (SQL Server y R, con modelos de regresión MCO y LOGIT) y una fase de \textbf{desarrollo de producto} (migración a MySQL, backend en PHP, visualización con Highcharts), que culminó en una aplicación web interactiva, la \textbf{Boleta de Vulnerabilidad Económica}.
+
+El hallazgo central del estudio es que el \textbf{37.1\% de los hogares de Guayaquil no alcanza, con su ingreso per cápita, el umbral per cápita de la Canasta Básica Familiar} (\$196.15, es decir, los \$784.61 de la canasta de diciembre 2023 repartidos entre los 4 miembros de un hogar tipo). Esa proporción llega al 60.0\% en el subempleo y al 73.1\% en el desempleo abierto, frente al 22.1\% en el empleo adecuado. El subempleo y el desempleo generan brechas de ingreso de hasta el 63.8\% respecto al empleo pleno, y la informalidad --medida por el acceso al IESS-- se profundiza drásticamente fuera del empleo adecuado. Estos hallazgos fueron traducidos en un simulador interactivo que aplica, en tiempo real, los coeficientes de los modelos estadísticos ajustados sobre los 10,477 hogares de la muestra.
+
+\newpage
+
+% ============================================================
+\part{Fundamentos y metodología general}
+% ============================================================
+
+\section{Introducción}
+
+En el contexto socioeconómico actual de Ecuador, el mercado laboral presenta distorsiones estructurales que impactan directamente en el bienestar de la población. La dicotomía entre el empleo adecuado y las diversas formas de precariedad --subempleo, empleo no remunerado, desempleo-- no solo define la trayectoria profesional de los individuos, sino que determina de manera crítica la capacidad de consumo de los hogares.
+
+El problema central de esta investigación reside en la insuficiencia de ingresos derivados de condiciones laborales precarias para cubrir la Canasta Básica Familiar (CBF), la cual se situó en \$784.61 a finales de 2023 para un hogar tipo de 4 miembros (\$196.15 por persona). Esta brecha económica genera una vulnerabilidad sistémica donde el ingreso per cápita del hogar se ve mermado por la inestabilidad laboral del jefe de familia, afectando la adquisición de bienes de primera necesidad.
+
+Dado que la ENEMDU no mide directamente el gasto de los hogares, el proyecto adoptó un enfoque basado en \textbf{variables proxy de bienestar}: ingreso per cápita, cobertura de la CBF, condición de pobreza, acceso al IESS y condiciones de la vivienda. Desde la perspectiva de la Ingeniería de Datos, el análisis se sustenta en el ciclo de vida completo del dato: ingesta en SQL Server, transformación y modelamiento en R, migración a MySQL, y finalmente exposición mediante una API en PHP consumida por una aplicación web interactiva.
+
+Este documento consolida ambas fases del proyecto en un solo cuerpo de trabajo: el análisis estadístico exploratorio y confirmatorio (Parte II), y el desarrollo de la aplicación web que traduce esos hallazgos en una herramienta accesible para cualquier persona (Parte III), cerrando con las conclusiones generales del proyecto completo (Parte IV).
+
+\section{Revisión bibliográfica}
+
+Previo al desarrollo técnico, se realizó una revisión de más de diez artículos científicos en bases de datos como Scopus, Web of Science y Google Scholar, abarcando estudios ecuatorianos e internacionales sobre la relación entre empleo, informalidad y consumo de los hogares. Entre los antecedentes más relevantes:
+
+\begin{itemize}
+    \item \textbf{Tejada (2013)} y \textbf{Girón (2017)} documentan, para Ecuador, una correlación positiva entre desempleo y pobreza, y un efecto negativo directo del desempleo sobre el consumo final de los hogares mediante modelos de Mínimos Cuadrados Ordinarios (MCO).
+    \item \textbf{Wasbrum (2009)} y \textbf{Covri (2022)} aplican modelos VAR y ARDL para demostrar que el desempleo induce ahorro precautorio y reduce el consumo agregado en el tiempo.
+    \item \textbf{Meneses et al. (2021)} caracterizan el mercado laboral ecuatoriano mediante siete hechos estilizados, evidenciando alta concentración de empleo no adecuado y persistente informalidad.
+    \item \textbf{Hermida \& Vásquez (2024)} aplican regresión por cuantiles sobre hogares ecuatorianos, confirmando que el ingreso y la educación del jefe de hogar son determinantes positivos del consumo.
+    \item A nivel internacional, \textbf{Fagereng et al. (2024)} (Noruega) y \textbf{Gardeazabal \& Polo-Muro (2025)} documentan, con métodos de \textit{Event Study} y \textit{Difference-in-Differences}, que las transiciones laborales tienen efectos significativos y persistentes sobre el consumo de los hogares.
+\end{itemize}
+
+Esta revisión permitió identificar las variables relevantes dentro de la ENEMDU y validar la pertinencia de un enfoque basado en proxies de bienestar ante la ausencia de datos directos de gasto.
+
+\section{Metodología general del proyecto}
+
+El proyecto se ejecutó siguiendo un pipeline de ingeniería de datos de extremo a extremo, desde la fuente oficial de datos hasta un producto de software funcional:
+
+\begin{center}
+\begin{tabular}{@{}p{2.4cm}p{3.0cm}p{7.8cm}@{}}
+\toprule
+\textbf{Etapa} & \textbf{Herramienta} & \textbf{Función} \\
+\midrule
+Origen & ENEMDU 2023 (INEC) & 345,174 personas / 105,237 viviendas a nivel nacional \\
+Depuración & SQL Server & Filtrado a 10,477 jefes de hogar de Guayaquil, en 3 tablas normalizadas \\
+Modelamiento & R (\texttt{lm}, \texttt{glm}, \texttt{FactoMineR}) & Análisis univariante, bivariante, PCA, y ajuste de modelos MCO y LOGIT \\
+Migración & CSV $\rightarrow$ MySQL & Exportación de la tabla analítica al motor del servidor web \\
+Backend & PHP (\texttt{mysqli}) & API REST que expone agregados en JSON y aplica los coeficientes del modelo \\
+Frontend & HTML/CSS/JS + Highcharts & Observatorio de 5 gráficos interactivos + simulador personalizado \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Las secciones siguientes documentan cada etapa en detalle, comenzando por el análisis estadístico (Parte II) y continuando con el desarrollo del producto de software (Parte III).
+
+\newpage
+% ============================================================
+\part{Análisis estadístico}
+% ============================================================
+
+\section{Preparación de los datos}
+
+\subsection{Conexión y carga}
+
+La arquitectura de datos utiliza SQL Server como repositorio centralizado. La conexión se estableció mediante autenticación de confianza (\texttt{Trusted\_Connection}), permitiendo la ingesta directa de la tabla \texttt{hogar\_guayaquil} hacia R a través de los paquetes \texttt{DBI} y \texttt{odbc}. La inspección preliminar con \texttt{str(dat)} confirmó una matriz de 35 variables sobre 10,477 registros, con predominancia de tipos de datos de caracteres para registros nominales.
+
+\subsection{Limpieza y preparación}
+
+\begin{enumerate}
+    \item \textbf{Coerción de tipos:} las variables financieras (\texttt{ingrl}, \texttt{ingpc}) y el factor de expansión (\texttt{fexp}) se importaron como cadenas con comas decimales; se aplicó \texttt{gsub()} para estandarizar el separador a punto y convertir a formato numérico.
+    \item \textbf{Ingeniería de características:} se ejecutó una consulta SQL secundaria para calcular el tamaño del hogar (\texttt{n\_personas}) por \texttt{id\_hogar}, con lo cual se derivó la variable de \textbf{hacinamiento} (personas / cuartos disponibles), proxy de calidad de vida.
+    \item \textbf{Codificación categórica:} \texttt{condicion\_laboral} y \texttt{nivel\_instruccion} se transformaron en factores ordenados; se crearon variables dicotómicas \texttt{pobre\_bin} y \texttt{pobre\_ext\_bin} para el modelamiento LOGIT.
+    \item \textbf{Tratamiento de atípicos:} el ingreso per cápita (\texttt{ingpc\_num}) osciló entre \$0.8 y \$17,266.67; para la visualización de distribución se limitó a hogares con ingresos menores a \$2,000, evitando el sesgo por valores extremos.
+\end{enumerate}
+
+\section{Análisis univariante}
+
+\subsection{Distribución por condición laboral}
+
+El Empleo adecuado/pleno lidera la distribución con un 39\%, seguido por la población Inactiva con un 28\% (Figura~\ref{fig:condact}). El Subempleo (11\%) y el Otro empleo no adecuado (20.1\%) suman un 31.1\%, revelando que más de tres de cada diez jefes de hogar en Guayaquil operan bajo condiciones de precariedad laboral.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/f1_condact.png}
+\caption{Distribución de jefes de hogar por condición laboral. Fuente: INEC -- ENEMDU 2023.}
+\label{fig:condact}
+\end{figure}
+
+\subsection{Situación de pobreza por ingresos}
+
+El 8.2\% de los jefes de hogar se encuentra bajo la línea de pobreza oficial del INEC (Figura~\ref{fig:pobreza}). Este dato, aparentemente moderado, es bastante menor que la proporción de hogares que no alcanza la canasta per cápita (37.1\%), lo que muestra que no estar bajo la línea de pobreza no garantiza cubrir el consumo básico (ver Sección~\ref{sec:aclaracion} para la discusión metodológica completa).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{figs/f2_pobreza.png}
+\caption{Situación de pobreza por ingresos -- jefes de hogar, Guayaquil 2023.}
+\label{fig:pobreza}
+\end{figure}
+
+\subsection{Cobertura de la Canasta Básica Familiar}
+
+El hallazgo más determinante del proyecto: el \textbf{37.1\% (3,877 hogares)} de la muestra no logra cubrir la canasta per cápita (\$196.15) con sus ingresos reportados, mientras que el 62.9\% (6,565 hogares) sí lo hace (Figura~\ref{fig:cbf}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\textwidth]{figs/f3_cbf_pie.png}
+\caption{Hogares según cobertura de la canasta básica per cápita. CBF diciembre 2023 = \$784.61 / 4 = \$196.15.}
+\label{fig:cbf}
+\end{figure}
+
+\subsection{Nivel de instrucción del jefe de hogar}
+
+El nivel educativo predominante es el Bachillerato (45.5\%), seguido por la Secundaria (27.4\%); solo un 19.6\% cuenta con formación de Posgrado (Figura~\ref{fig:educ}). El perfil educativo mayoritariamente limitado al bachillerato correlaciona directamente con la alta incidencia de empleo no adecuado observada en la Figura~\ref{fig:condact}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/f4_educacion.png}
+\caption{Nivel de instrucción del jefe de hogar. Fuente: INEC -- ENEMDU 2023.}
+\label{fig:educ}
+\end{figure}
+
+\section{Análisis bivariante}
+
+\subsection{Ingreso per cápita según condición laboral}
+
+La mediana del ingreso per cápita en Empleo adecuado/pleno (\$326) supera el umbral de la canasta per cápita (\$196.15). En cambio, las medianas de Otro empleo no adecuado (\$185), Subempleo (\$161), Empleo no remunerado (\$147) y Desempleo abierto (\$133) quedan por debajo de ese umbral, es decir, el ingreso típico de estos grupos no alcanza para la canasta.
+
+\subsection{Brecha de ingreso respecto al empleo adecuado/pleno}
+
+El Desempleo abierto presenta la mayor brecha, con un \textbf{63.8\%} de ingresos menos que el empleo adecuado, seguido del Subempleo con un \textbf{55.4\%} (Figura~\ref{fig:brecha}). Esta diferencia de más de la mitad del ingreso potencial condena a estos hogares a un estado de privación persistente en bienes de primera necesidad.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/f5_brecha.png}
+\caption{Brecha de ingreso respecto al empleo adecuado/pleno. Fuente: INEC -- ENEMDU 2023.}
+\label{fig:brecha}
+\end{figure}
+
+\subsection{Cobertura de la CBF según condición laboral}
+
+El 77.9\% de los jefes con empleo adecuado logra cubrir la canasta per cápita. La cobertura baja al 46.9\% en Otro empleo no adecuado, al 40.0\% en el Subempleo y al 26.9\% en el Desempleo abierto (Figura~\ref{fig:cbf_condact}), lo que muestra que la cobertura cae a medida que el empleo es más precario. Los grupos pequeños (desempleo abierto, $n=26$; desempleo oculto, $n=53$; no remunerado, $n=104$) deben leerse con cautela.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/f6_cbf_condact.png}
+\caption{Cobertura de la Canasta Básica Familiar según condición laboral. Fuente: INEC -- ENEMDU 2023.}
+\label{fig:cbf_condact}
+\end{figure}
+
+\subsection{Tasa de pobreza por condición laboral y sexo}
+
+En la categoría de Empleo no remunerado, la pobreza en hogares con jefatura femenina alcanza un alarmante \textbf{40\%}, frente al \textbf{24.6\%} en jefaturas masculinas (Figura~\ref{fig:pobreza_sexo}). La vulnerabilidad económica en Guayaquil tiene un componente de género: bajo las mismas condiciones de precariedad laboral, los hogares liderados por mujeres enfrentan tasas de pobreza significativamente más altas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/f7_pobreza_sexo.png}
+\caption{Tasa de pobreza por condición laboral y sexo del jefe de hogar. Fuente: INEC -- ENEMDU 2023.}
+\label{fig:pobreza_sexo}
+\end{figure}
+
+\subsection{Acceso al IESS según condición laboral}
+
+Mientras que el \textbf{80.4\%} de los empleados adecuados están afiliados al IESS, esta cifra se desploma al \textbf{3.7\%} en el subempleo (Figura~\ref{fig:iess}). El subempleo en Guayaquil no es solo una cuestión de bajos ingresos, sino de desprotección social casi total.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figs/f8_iess.png}
+\caption{Acceso al IESS según condición laboral del jefe de hogar. Proxy de formalidad laboral.}
+\label{fig:iess}
+\end{figure}
+
+\section{Análisis multivariante (PCA)}
+
+Se aplicó un Análisis de Componentes Principales sobre las variables numéricas \texttt{ingpc\_num}, \texttt{ingrl\_num}, \texttt{edad}, \texttt{hacinamiento}, \texttt{pobre\_bin} y \texttt{pobre\_ext\_bin}, con el propósito de identificar patrones subyacentes de bienestar y vulnerabilidad socioeconómica.
+
+Las dos primeras dimensiones explican el \textbf{56\% de la varianza total} (Dim 1: 34.2\%, Dim 2: 21.8\%; Figura~\ref{fig:pca}). El círculo de correlación de variables mostró una fuerte asociación positiva entre el ingreso per cápita y el ingreso laboral en un mismo cuadrante, mientras que las variables de pobreza y hacinamiento se proyectaron en sentido opuesto, confirmando su rol como indicadores de privación. Este resultado confirma la existencia de una ``trampa de precariedad'': los hogares no se distribuyen aleatoriamente, sino que existe una polarización clara donde el bajo ingreso laboral tracciona al hogar hacia niveles críticos de hacinamiento y pobreza extrema.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{figs/f9_pca_scree.png}
+\caption{Varianza explicada por componente principal. Análisis de bienestar económico -- Guayaquil 2023.}
+\label{fig:pca}
+\end{figure}
+
+\section{Tabla resumen de resultados}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Condición laboral} & \textbf{\% Hogares} & \textbf{Ingreso prom.} & \textbf{\% No cubre canasta p.c.} & \textbf{\% Pobres} & \textbf{\% IESS} \\
+\midrule
+Empleo adecuado & 39.0\% & \$463 & 22.1\% & 1.0\% & 80.4\% \\
+Inactivo & 27.8\% & \$349 & 36.4\% & 9.6\% & -- \\
+Otro empleo no adecuado & 20.1\% & \$230 & 53.1\% & 12.9\% & 5.8\% \\
+Subempleo & 11.0\% & \$206 & 60.0\% & 19.8\% & 3.7\% \\
+Desempleo abierto & 0.2\% & \$168 & 73.1\% & 23.1\% & 9.1\% \\
+\bottomrule
+\end{tabular}
+\caption{Resumen de indicadores según la condición laboral del jefe de hogar. Fuente: elaboración propia con base en la ENEMDU 2023.}
+\end{table}
+
+\newpage
+% ============================================================
+\part{Desarrollo de la aplicación web}
+% ============================================================
+
+\section{De los hallazgos a un producto}
+
+Mientras que la Parte II documentó el ciclo completo de análisis estadístico, esta parte aborda el problema de \textbf{transferencia de conocimiento}: ¿cómo comunicar los resultados de un modelo econométrico a una persona que no sabe interpretar un coeficiente de regresión ni un \textit{odds ratio}? La respuesta implementada es la aplicación web \textbf{``Boleta de Vulnerabilidad Económica''}, que cumple una doble función:
+
+\begin{enumerate}
+    \item Un \textbf{observatorio} con cinco visualizaciones interactivas (Highcharts) que replican los hallazgos del análisis bivariante de la Parte II, servidas en vivo desde una base de datos MySQL.
+    \item Un \textbf{simulador personalizado} que aplica en tiempo real los coeficientes reales de los modelos MCO y LOGIT, permitiendo que cualquier persona ingrese su propio perfil laboral y reciba una estimación de su ingreso esperado y su probabilidad de pobreza.
+\end{enumerate}
+
+\section{Arquitectura técnica}
+
+\subsection{Migración de SQL Server a MySQL}
+
+Dado que el motor PHP nativo de XAMPP se integra directamente con MySQL, se optó por exportar la tabla analítica final \texttt{hogar\_guayaquil} en lugar de replicar el pipeline completo dentro de MySQL. El proceso comprendió: (1) exportación mediante el asistente \textit{Export Data} de SQL Server Management Studio; (2) creación de una tabla estructuralmente idéntica en MySQL, con todas las columnas en \texttt{VARCHAR}; y (3) creación de una vista (\texttt{hogar\_guayaquil\_v}) que aplica \texttt{CAST} y \texttt{REPLACE} sobre los campos numéricos con separador decimal de coma.
+
+\begin{lstlisting}[language=SQL, caption={Vista de limpieza numérica en MySQL}]
+CREATE OR REPLACE VIEW hogar_guayaquil_v AS
+SELECT
+  id, id_hogar, condicion_laboral,
+  CAST(REPLACE(ingrl, ',', '.') AS DECIMAL(10,2)) AS ingrl_num,
+  CAST(REPLACE(ingpc, ',', '.') AS DECIMAL(10,2)) AS ingpc_num,
+  cubre_canasta, es_pobre, es_pobre_extremo, sexo,
+  CAST(p03 AS UNSIGNED) AS edad,
+  nivel_instruccion, tiene_iess, tipo_vivienda,
+  CAST(vi06 AS UNSIGNED) AS cuartos
+FROM hogar_guayaquil;
+\end{lstlisting}
+
+\subsection{Backend: API en PHP}
+
+Siguiendo la convención de programación vista en clase (\texttt{mysqli}, conexión directa), se implementó una API REST minimalista con dos archivos principales:
+
+\begin{itemize}
+    \item \textbf{\texttt{api/data.php}}: expone seis endpoints (\texttt{condact}, \texttt{brecha}, \texttt{cbf}, \texttt{pobreza\_sexo}, \texttt{iess}, \texttt{resumen}) que ejecutan agregaciones SQL sobre la vista limpia y devuelven el resultado codificado en JSON.
+    \item \textbf{\texttt{api/simulate.php}}: recibe el perfil de un usuario vía \texttt{POST} en formato JSON, y calcula en el servidor la predicción de ambos modelos estadísticos.
+\end{itemize}
+
+\subsection{El simulador: modelos reales aplicados en producción}
+
+El componente más relevante desde el punto de vista de la ingeniería de datos es que \texttt{simulate.php} \textbf{no invoca a R en tiempo real} --lo cual sería inviable en un hosting compartido--, sino que replica manualmente en PHP los coeficientes ya ajustados en R, siguiendo la forma funcional exacta de cada modelo. Este diseño --coeficientes fijos calculados una sola vez en R, aplicados dinámicamente en PHP-- constituye una práctica estándar de \textit{model serving} en ingeniería de datos: separa el \textbf{entrenamiento} (offline, costoso, en R) de la \textbf{inferencia} (online, ligera, en el servidor web).
+
+\paragraph{Modelo MCO.} La variable dependiente es el logaritmo del ingreso per cápita del hogar:
+
+\begin{equation}
+\widehat{\log(\text{ingpc})} = \beta_0 + \sum_j \beta_j \, \text{condición}_j + \beta_{\text{sexo}} + \beta_{\text{edad}} \cdot \text{edad} + \sum_k \gamma_k \, \text{instrucción}_k + \beta_{\text{formal}} + \beta_{\text{viv}} + \beta_{\text{hacin}} \cdot \text{hacinamiento}
+\end{equation}
+
+con $\beta_0 = 5.309$ y coeficientes de condición laboral que van desde $-0.222$ (desempleo oculto) hasta $-0.831$ (desempleo abierto), replicando exactamente los valores obtenidos en R.
+
+\paragraph{Modelo LOGIT.} La variable dependiente es la probabilidad de pobreza por ingresos:
+
+\begin{equation}
+\hat{p}(\text{pobre}=1) = \frac{1}{1 + e^{-z}}, \qquad z = \beta_0 + \sum_j \beta_j \, \text{condición}_j + \dots
+\end{equation}
+
+con $\beta_0 = -0.797$. Los coeficientes más determinantes son los de \textit{empleo no remunerado} ($\beta=3.397$, $OR=29.9$) y \textit{subempleo por insuficiencia de horas} ($\beta=2.759$, $OR=15.8$).
+
+\subsection{Frontend: observatorio de cinco visualizaciones}
+
+Utilizando Highcharts, se construyeron cinco gráficos que consumen los endpoints de \texttt{data.php} mediante \texttt{fetch()} asíncrono: (1) distribución por condición laboral, (2) brecha de ingreso respecto al empleo adecuado, (3) cobertura de la CBF, (4) tasa de pobreza por condición laboral y sexo, y (5) acceso al IESS. Cada gráfico reproduce, con datos servidos en vivo desde MySQL, los mismos hallazgos documentados en la Parte II, cerrando el ciclo entre el análisis exploratorio y el producto final.
+
+\subsection{Diseño de interfaz}
+
+Se optó deliberadamente por no replicar la estética genérica de un \textit{dashboard} corporativo. El concepto visual --``Boleta de Vulnerabilidad Económica''-- presenta el resultado del simulador como un recibo de mercado: tipografía monoespaciada, borde perforado, y una barra de progreso que compara el ingreso estimado contra el umbral de la CBF. Esta decisión conecta el artefacto visual con el objeto de estudio, reforzando el hallazgo central: la insuficiencia estructural del ingreso frente al costo de vida en Guayaquil.
+
+\subsection{Evidencia de funcionamiento}
+
+La Figura~\ref{fig:simulador} muestra el simulador funcionando en un caso de prueba real, ejecutado sobre el entorno local (XAMPP).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{../img/captura_simulador.png}
+\caption{Simulador en funcionamiento -- caso de prueba: subempleo por insuficiencia de horas, hombre, 35 años, bachillerato, 5 personas en el hogar (2 cuartos), con afiliación al IESS. El sistema calcula un ingreso per cápita estimado de \$100.46, una cobertura de la canasta per cápita de 51.2\% y una probabilidad de pobreza de 16.7\%.}
+\label{fig:simulador}
+\end{figure}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Perfil ingresado} & \textbf{Resultado del simulador} \\
+\midrule
+Subempleo por insuficiencia de horas & Ingreso estimado: \$100.46 \\
+Hombre, 35 años, Bachillerato & Cobertura canasta p.c.: 51.2\% \\
+5 personas en el hogar, 2 cuartos & Probabilidad de pobreza: 16.7\% \\
+Sin IESS & Comparado con promedio real del grupo: \$206.39 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Este resultado es consistente con la teoría económica subyacente: el hacinamiento elevado (2.5 personas por cuarto) penaliza fuertemente el ingreso estimado por el modelo MCO, en línea con el coeficiente negativo $\beta_{\text{hacin}} = -0.248$ obtenido durante el ajuste en R.
+
+\section{Corrección metodológica: unidad de medida del umbral de canasta}
+\label{sec:aclaracion}
+
+Durante la validación del simulador se detectó una inconsistencia: un hogar cuyo ingreso per cápita cubría apenas el 12.8\% de la canasta obtenía una probabilidad de pobreza relativamente baja (16.7\%). La revisión mostró que la causa era un error de unidades en la variable proxy \texttt{cubre\_canasta}, y no un problema del modelo. El estudio manejaba dos umbrales oficiales del INEC con niveles de aplicación distintos:
+
+\begin{center}
+\begin{tabular}{@{}p{4.2cm}p{2.6cm}p{6.5cm}@{}}
+\toprule
+\textbf{Umbral} & \textbf{Valor (dic. 2023)} & \textbf{Nivel de aplicación} \\
+\midrule
+Línea de pobreza por ingresos (INEC) & \$90.08 & \textbf{Per cápita} -- monto mínimo mensual por persona para no ser clasificado como pobre. \\
+Canasta Básica Familiar (CBF) & \$784.61 & \textbf{Hogar completo} -- costo total para un hogar tipo de 4 miembros. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La variable \texttt{es\_pobre}, calculada por el INEC y usada como variable dependiente del LOGIT, compara el ingreso per cápita (\texttt{ingpc}) con la línea per cápita de \$90.08, por lo que sus unidades son consistentes. En cambio, la primera versión de \texttt{cubre\_canasta} comparaba ese mismo \texttt{ingpc}, que ya es un valor por persona, con los \$784.61 del hogar completo. Con esa comparación el 92.2\% de los jefes de hogar aparecía como ``no cubre'', una cifra inflada por mezclar unidades.
+
+\textbf{Corrección aplicada.} Se divide la CBF entre los 4 miembros del hogar tipo, de modo que el umbral queda en $784.61/4 = \$196.15$ por persona, comparable con \texttt{ingpc}. Con este criterio el 37.1\% de los jefes de hogar no cubre la canasta per cápita (92.2\% con el criterio anterior). Como análisis de sensibilidad, se usó el tamaño real de cada hogar (media de 3.44 personas en la muestra) y se comparó el ingreso total del hogar (\texttt{ingpc} $\times$ tamaño) con los \$784.61 completos: en ese caso el 51.6\% no cubre. Se reporta el 37.1\% como cifra principal por ser el criterio compatible con el simulador, y el 51.6\% como cota alternativa.
+
+Con el criterio corregido el simulador es coherente: el caso de prueba tiene un ingreso estimado de \$100.46, que está por encima de la línea de pobreza (\$90.08) pero cubre solo el 51.2\% del umbral de la canasta per cápita, con una probabilidad de pobreza de 16.7\%.
+
+\section{Despliegue}
+
+La aplicación se desplegó localmente sobre XAMPP (Apache + MySQL + PHP) para efectos de desarrollo y pruebas, replicando en \texttt{localhost} el comportamiento completo de la API y el simulador. Adicionalmente, se evaluó el despliegue en un proveedor de \textit{hosting} gratuito para exposición pública, identificándose limitaciones de disponibilidad propias del proveedor, documentadas como una lección de infraestructura relevante para el ciclo de vida de aplicaciones de datos en entornos de bajo costo.
+
+\newpage
+% ============================================================
+\part{Conclusiones generales}
+% ============================================================
+
+\section{Síntesis del proyecto}
+
+El proyecto recorrió el ciclo completo de la ingeniería de datos aplicada a un problema socioeconómico real: desde la revisión bibliográfica y la ingesta de microdatos oficiales, pasando por la depuración y el modelamiento estadístico riguroso, hasta la construcción de un producto de software que traduce esos hallazgos en una herramienta de uso público. A continuación se presentan las conclusiones que integran ambas fases del trabajo.
+
+\begin{enumerate}
+    \item \textbf{La precariedad laboral en Guayaquil es estructural, no marginal.} El 37.1\% de los hogares no cubre la canasta básica per cápita. La insuficiencia crece con la precariedad (22.1\% en empleo adecuado, 53.1\% en otro empleo no adecuado, 60.0\% en subempleo y 73.1\% en desempleo abierto) y alcanza también a uno de cada cinco hogares con empleo adecuado, por lo que no se restringe a la población desempleada.
+
+    \item \textbf{El subempleo es un factor determinante de reducción del ingreso familiar}, con una brecha del 55.4\% respecto al empleo adecuado, y el desempleo abierto alcanza una brecha del 63.8\%. Estas diferencias limitan significativamente la capacidad de gasto de los hogares y restringen el consumo a bienes de primera necesidad.
+
+    \item \textbf{La precariedad laboral se traduce en desprotección social.} La baja afiliación al IESS entre los trabajadores subempleados (3.7\%, frente al 80.4\% en empleo adecuado) evidencia mayor vulnerabilidad frente a eventos adversos --salud, vejez, pérdida de ingresos-- incrementando el riesgo de permanencia en condiciones de pobreza.
+
+    \item \textbf{La formación académica, por sí sola, no garantiza acceso a empleos de calidad.} Aunque una proporción importante de los jefes de hogar posee educación secundaria o bachillerato, el mercado laboral continúa concentrando a esta población en empleos informales o de baja calidad.
+
+    \item \textbf{Existe una capa de vulnerabilidad de género no capturada por las métricas agregadas}: en el empleo no remunerado, la pobreza en hogares con jefatura femenina (40\%) casi duplica la de jefaturas masculinas (24.6\%), revelando una doble carga de exclusión laboral y de ingresos.
+
+    \item \textbf{Es posible trasladar un modelo estadístico ajustado en R hacia un entorno de producción PHP} sin infraestructura de \textit{machine learning} especializada, mediante la técnica de extracción manual de coeficientes y la separación entre entrenamiento offline e inferencia online --un patrón reproducible para proyectos académicos con recursos limitados.
+
+    \item \textbf{La comprensión de la unidad de medida de las variables (per cápita vs. hogar) es una lección metodológica central.} Comparar un ingreso per cápita con el costo de la canasta de un hogar completo inflaba la falta de cobertura del 37.1\% al 92.2\% (Sección~\ref{sec:aclaracion}); detectar y corregir ese error fue parte del proceso de validación.
+
+    \item \textbf{El simulador personalizado democratiza el acceso a la información estadística}, transformando hallazgos abstractos --como un \textit{odds ratio} de 15.8 para el subempleo-- en una experiencia comprensible para cualquier persona, sin conocimientos previos de estadística o programación.
+\end{enumerate}
+
+\section{Limitaciones y trabajo futuro}
+
+\begin{itemize}
+    \item El análisis se circunscribe a la ciudad de Guayaquil y al año 2023; una extensión natural sería incorporar series temporales (2019--2023) para observar tendencias, o replicar el análisis en otras ciudades del país.
+    \item La variable \texttt{cubre\_canasta} usa el estándar de 4 miembros; ajustar la CBF por el tamaño real de cada hogar (sensibilidad de 51.6\% en este trabajo) sería la siguiente mejora, y pediría incorporar el tamaño del hogar al simulador.
+    \item El despliegue en hosting gratuito reveló limitaciones de disponibilidad; una versión productiva del simulador debería considerar un proveedor de hosting pago o una arquitectura serverless para garantizar continuidad del servicio.
+    \item El modelo LOGIT podría ampliarse incorporando variables de vivienda (actualmente utilizadas solo en el modelo MCO) para capturar de forma más completa los determinantes de la pobreza.
+\end{itemize}
+
+\newpage
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+
+\begin{enumerate}
+    \item Instituto Nacional de Estadística y Censos (INEC). \textit{Encuesta Nacional de Empleo, Desempleo y Subempleo (ENEMDU)}. Ecuador, 2023.
+    \item Instituto Nacional de Estadística y Censos (INEC). \textit{Boletín Técnico N° 02-2024-ENEMDU: Pobreza y Desigualdad, diciembre 2023}. Línea de pobreza per cápita: \$90.08; línea de pobreza extrema: \$50.76.
+    \item Tejada Orozco, M. L. (2013). \textit{Análisis del desempleo y subempleo en el Ecuador y su impacto en las condiciones de vida de la población urbana, 2000-2010}. Universidad Internacional SEK.
+    \item Girón Cando, C. C. (2017). \textit{El impacto del desempleo sobre el consumo final de los hogares en el Ecuador, 2000-2014}. Universidad Nacional de Chimborazo.
+    \item Wasbrum Tinoco, W. (2009). \textit{El impacto del desempleo sobre el consumo agregado en Ecuador}. ESPOL.
+    \item Covri Rivera, D. (2022). \textit{Función consumo final de hogares para Ecuador, período 2000-2017}. Cuadernos de Economía.
+    \item Meneses Bucheli, K. J., Córdova, G., \& Aguirre, K. (2021). \textit{Hechos estilizados del mercado laboral ecuatoriano}. Revista Economía y Política.
+    \item Hermida Villalta, V. D., \& Vásquez Corral, D. B. (2024). \textit{Consumo de los hogares en Ecuador: un análisis por cuantiles}. Cuestiones Económicas.
+    \item Fagereng, A., Onshuus, H., \& Torstensen, K. N. (2024). \textit{The consumption expenditure response to unemployment: Evidence from Norwegian households}. Journal of Monetary Economics.
+    \item Gardeazabal, J., \& Polo-Muro, E. (2025). \textit{Household consumption responses to unanticipated labor market transitions}. Review of Economics of the Household.
+    \item Highcharts JS -- Highsoft AS. \url{https://www.highcharts.com}
+    \item PHP Documentation -- \texttt{mysqli} extension. \url{https://www.php.net/mysqli}
+\end{enumerate}
+
+\end{document}

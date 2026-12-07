@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boleta de Vulnerabilidad Económica · Guayaquil 2023</title>
+<meta name="description" content="Simulador y observatorio de vulnerabilidad económica de los hogares de Guayaquil, basado en microdatos ENEMDU 2023 del INEC.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="assets/css/style.css">
+
+<script src="https://code.highcharts.com/highcharts.js"></script>
+<script src="https://code.highcharts.com/modules/exporting.js"></script>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="container">
+    <div class="nav-brand">Boleta<span>.</span>gye</div>
+    <div class="nav-links">
+      <a href="#observatorio">Observatorio</a>
+      <a href="#simulador">Simulador</a>
+      <a href="#metodologia">Metodología</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <div class="hero-eyebrow">ENEMDU 2023 · INEC · Ciudad de Guayaquil</div>
+    <h1>¿Su empleo cubre la <em>canasta básica</em> de su hogar?</h1>
+    <p class="lead">
+      Una boleta que calcula, con los modelos estadísticos reales entrenados sobre
+      10,477 hogares de Guayaquil, cuánto ingreso per cápita cabría esperar según
+      la condición laboral del jefe de hogar — y qué tan lejos queda eso de los $196.15 per cápita (CBF $784.61 ÷ 4 miembros)
+      de la Canasta Básica Familiar.
+    </p>
+    <div class="hero-stats" id="hero-stats">
+      <div class="hero-stat"><b id="st-total">—</b><span>Hogares analizados</span></div>
+      <div class="hero-stat"><b id="st-nocbf">—</b><span>No cubre la CBF</span></div>
+      <div class="hero-stat"><b id="st-pobres">—</b><span>En situación de pobreza</span></div>
+      <div class="hero-stat"><b id="st-ingpc">—</b><span>Ingreso per cápita prom.</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== OBSERVATORIO ===================== -->
+<section id="observatorio">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Observatorio · datos reales</div>
+        <h2>El mercado laboral de Guayaquil, en cinco cortes</h2>
+      </div>
+      <p class="section-note">Fuente: microdatos ENEMDU 2023, INEC. Jefes de hogar residentes en Guayaquil (código 90150).</p>
+    </div>
+
+    <div class="chart-grid">
+      <div class="card span-2">
+        <h3>Distribución de jefes de hogar por condición laboral</h3>
+        <div class="card-sub">Porcentaje sobre el total de hogares analizados</div>
+        <div id="chart-condact" class="chart-box"></div>
+      </div>
+
+      <div class="card">
+        <h3>Brecha de ingreso vs. empleo adecuado</h3>
+        <div class="card-sub">% de ingreso que cada grupo gana menos</div>
+        <div id="chart-brecha" class="chart-box"></div>
+      </div>
+
+      <div class="card">
+        <h3>Cobertura de la Canasta Básica Familiar</h3>
+        <div class="card-sub">CBF per cápita = $196.15 ($784.61 ÷ 4)</div>
+        <div id="chart-cbf" class="chart-box"></div>
+      </div>
+
+      <div class="card">
+        <h3>Pobreza por condición laboral y sexo</h3>
+        <div class="card-sub">Jefe/a de hogar, % en situación de pobreza</div>
+        <div id="chart-pobreza" class="chart-box"></div>
+      </div>
+
+      <div class="card">
+        <h3>Acceso al IESS (formalidad laboral)</h3>
+        <div class="card-sub">% de hogares con afiliación al IESS</div>
+        <div id="chart-iess" class="chart-box"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SIMULADOR ===================== -->
+<section id="simulador" class="sim-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Simulador · modelos MCO + LOGIT</div>
+        <h2>Calcule su propia boleta</h2>
+      </div>
+      <p class="section-note">El resultado aplica los coeficientes de los modelos de regresión ajustados sobre los datos reales de Guayaquil.</p>
+    </div>
+
+    <div class="sim-grid">
+      <form class="form-card" id="form-sim">
+        <div class="field">
+          <label for="condicion_laboral">Condición laboral del jefe de hogar</label>
+          <select id="condicion_laboral" required>
+            <option value="Empleo adecuado/pleno">Empleo adecuado / pleno</option>
+            <option value="Otro empleo no adecuado">Otro empleo no adecuado</option>
+            <option value="Subempleo por insuf. de horas">Subempleo por insuficiencia de horas</option>
+            <option value="Desempleo oculto">Desempleo oculto</option>
+            <option value="Desempleo abierto">Desempleo abierto</option>
+            <option value="Empleo no remunerado">Empleo no remunerado</option>
+            <option value="Inactivo">Inactivo</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="sexo">Sexo</label>
+            <select id="sexo">
+              <option value="Hombre">Hombre</option>
+              <option value="Mujer">Mujer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="edad">Edad</label>
+            <input type="number" id="edad" min="15" max="99" value="35">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="nivel_instruccion">Nivel de instrucción</label>
+          <select id="nivel_instruccion">
+            <option value="Ninguno">Ninguno</option>
+            <option value="Educacion basica">Educación básica</option>
+            <option value="Secundaria">Secundaria</option>
+            <option value="Bachillerato" selected>Bachillerato</option>
+            <option value="Superior no universitario">Superior no universitario</option>
+            <option value="Superior universitario">Superior universitario</option>
+            <option value="Posgrado">Posgrado</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="n_personas">Personas en el hogar</label>
+            <input type="number" id="n_personas" min="1" max="15" value="4">
+          </div>
+          <div class="field">
+            <label for="n_cuartos">Cuartos de la vivienda</label>
+            <input type="number" id="n_cuartos" min="1" max="15" value="3">
+          </div>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="tiene_iess">
+          <label for="tiene_iess" style="margin:0; text-transform:none; font-weight:400;">Afiliado al IESS</label>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="vivienda_adecuada" checked>
+          <label for="vivienda_adecuada" style="margin:0; text-transform:none; font-weight:400;">Vive en casa o departamento (no mediagua/covacha/choza)</label>
+        </div>
+
+        <button type="submit" class="btn-primary">Calcular mi boleta</button>
+      </form>
+
+      <div class="receipt-wrap">
+        <div class="receipt" id="receipt">
+          <div class="receipt-empty">
+            Complete el formulario y presione<br>«Calcular mi boleta»<br>para ver su resultado.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== METODOLOGÍA ===================== -->
+<section id="metodologia">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">Metodología</div>
+        <h2>Cómo se construyó esta boleta</h2>
+      </div>
+    </div>
+
+    <div class="method-list">
+      <div class="method-item">
+        <div class="num">01</div>
+        <h4>Extracción</h4>
+        <p>SQL Server: filtrado de 345,174 personas y 105,237 viviendas de la ENEMDU 2023 a los 10,477 jefes de hogar de Guayaquil.</p>
+      </div>
+      <div class="method-item">
+        <div class="num">02</div>
+        <h4>Modelamiento</h4>
+        <p>En R: regresión MCO sobre log(ingpc) y regresión LOGIT sobre la probabilidad de pobreza, ambas ponderadas por el factor de expansión del INEC.</p>
+      </div>
+      <div class="method-item">
+        <div class="num">03</div>
+        <h4>Backend</h4>
+        <p>Migración a MySQL y API en PHP que expone los agregados en JSON y aplica los coeficientes ajustados en tiempo real.</p>
+      </div>
+      <div class="method-item">
+        <div class="num">04</div>
+        <h4>Visualización</h4>
+        <p>Highcharts consumiendo la API, más un simulador que compara la predicción del modelo con el promedio real de cada grupo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container foot-row">
+    <div>Impacto del desempleo y subempleo en el consumo de los hogares ecuatorianos — Guayaquil 2023.</div>
+    <div>José León Veliz · Ronald Cherrez · Daniel Flores — <a href="https://www.ecuadorencifras.gob.ec/empleo/" target="_blank" rel="noopener">Fuente: INEC ENEMDU</a></div>
+  </div>
+</footer>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>
